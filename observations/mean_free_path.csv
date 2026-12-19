@@ -1,0 +1,33 @@
+site,group,wave,freq_low,freq_high,length_low,length_high,velocity,bound,method,region,source,read,note
+メラピ,volcano,S,4,4,71,111,1400,,拡散モデル（人工震源）,震源から 1–4 km，山体の浅部,Wegler & Lühr (2001),full,3 測線の散乱係数 9–14 /km の逆数
+メラピ,volcano,S,8,8,91,125,1400,,拡散モデル（人工震源）,震源から 1–4 km，山体の浅部,Wegler & Lühr (2001),full,同 8–11 /km
+メラピ,volcano,S,12,12,83,143,1400,,拡散モデル（人工震源）,震源から 1–4 km，山体の浅部,Wegler & Lühr (2001),full,同 7–12 /km
+メラピ,volcano,S,16,16,71,100,1400,,拡散モデル（人工震源）,震源から 1–4 km，山体の浅部,Wegler & Lühr (2001),full,同 10–14 /km（2 測線）
+メラピ,volcano,S,20,20,111,111,1400,,拡散モデル（人工震源）,震源から 1–4 km，山体の浅部,Wegler & Lühr (2001),full,同 9 /km（1 測線）
+ベスビオ,volcano,S,2,16,200,200,1500,,拡散モデル（人工震源）,山体,Wegler (2003),abstract,拡散係数 0.1 km²/s から著者が換算
+浅間,volcano,S,4,4,718,718,1500,,拡散モデル（人工震源）,山体,Prudencio et al. (2017),full,
+浅間,volcano,S,6,6,836,836,1500,,拡散モデル（人工震源）,山体,Prudencio et al. (2017),full,
+浅間,volcano,S,8,8,806,806,1500,,拡散モデル（人工震源）,山体,Prudencio et al. (2017),full,
+浅間,volcano,S,12,12,836,836,1500,,拡散モデル（人工震源）,山体,Prudencio et al. (2017),full,
+浅間,volcano,S,16,16,896,896,1500,,拡散モデル（人工震源）,山体,Prudencio et al. (2017),full,
+浅間,volcano,S,20,20,968,968,1500,,拡散モデル（人工震源）,山体,Prudencio et al. (2017),full,
+浅間（変換を含む解析）,volcano,S,8,16,1000,1000,,,P 波と S 波の変換を含む放射伝達（人工震源）,山体,Yamamoto & Sato (2010),abstract,速度は要旨にない
+霧島・雲仙・磐梯・岩手,volcano,S,5,10,250,250,1900,upper,包絡線のモンテカルロ計算（人工震源）,厚さ 0.6–0.9 km の表層,Kumagai et al. (2020),full,試した最小値なので上限．速度は表層 0–1 km の 1.75–2.25 km/s の中ほど
+ガレラス,volcano,S,5,10,710,710,1900,,包絡線のモンテカルロ計算（火山性地震）,厚さ 0.5 km の表層,Kumagai et al. (2020),full,速度は同上
+タール・ネバドデルルイス,volcano,S,5,10,1000,1000,,,包絡線のモンテカルロ計算（火山性地震）,深さ 1 km までの表層,Kumagai et al. (2018),abstract,速度は要旨にない
+ストロンボリ,volcano,S,4,16,200,200,,,拡散モデル（人工震源）,山体,Prudencio et al. (2015),secondary,Prudencio et al. (2017) の引用による
+デセプション島,volcano,S,4,20,950,950,2800,,拡散モデル（人工震源）,平均の深さ約 6 km まで,Prudencio et al. (2013b),quotes,
+テネリフェ,volcano,S,6,12,4000,4000,3600,,拡散モデル（人工震源）,平均の深さ約 12 km まで,Prudencio et al. (2013a),quotes,
+エトナ,volcano,S,4,4,980,1658,2600,,拡散モデル（人工震源）,深さ 2–3 km まで,Ibáñez et al. (2020),quotes,下は表の値，上は拡散係数 1.437 km²/s と記載の速度から求めた値（両者が合わない）
+エトナ,volcano,S,12,12,871,1473,2600,,拡散モデル（人工震源）,深さ 2–3 km まで,Ibáñez et al. (2020),quotes,同，拡散係数 1.277 km²/s
+エトナ,volcano,S,24,24,810,1371,2600,,拡散モデル（人工震源）,深さ 2–3 km まで,Ibáñez et al. (2020),quotes,同，拡散係数 1.188 km²/s
+エレバス,volcano,S,2.6,2.6,750,750,,,氷震のコーダ,山頂部,Chaput et al. (2015),secondary,Blondel et al. (2018) の引用による．散乱の平均自由行程
+桜島,volcano,Rayleigh,0.5,1,1600,2400,,,雑微動の相互相関の包絡線（2 次元の放射伝達）,,Hirose et al. (2019),abstract,
+桜島,volcano,Rayleigh,1,2,1600,2000,,,雑微動の相互相関の包絡線（2 次元の放射伝達）,,Hirose et al. (2019),abstract,
+桜島,volcano,Rayleigh,2,4,1600,3200,,,雑微動の相互相関の包絡線（2 次元の放射伝達）,,Hirose et al. (2019),abstract,
+日本の 18 活火山,volcano,Rayleigh,0.5,1,1000,4600,,,雑微動の相互相関の包絡線（2 次元の放射伝達）,,Hirose et al. (2021),abstract,学会の要旨．論文（2022）は未確認
+日本の 18 活火山,volcano,Rayleigh,1,2,700,2900,,,雑微動の相互相関の包絡線（2 次元の放射伝達）,,Hirose et al. (2021),abstract,同上
+日本の 18 活火山,volcano,Rayleigh,2,4,900,2900,,,雑微動の相互相関の包絡線（2 次元の放射伝達）,,Hirose et al. (2021),abstract,同上
+ノルウェーの地殻,crust,S,2,2,200000,200000,,,変換を含む放射伝達,地殻,Przybilla et al. (2009),quotes,
+ノルウェーの地殻,crust,S,10,10,100000,100000,,,変換を含む放射伝達,地殻,Przybilla et al. (2009),quotes,
+リソスフェア（まとめ）,crust,S,1,20,50000,1000000,,,各地の解析のまとめ,リソスフェア,Sato (2019),quotes,散乱係数 0.001–0.02 /km の逆数

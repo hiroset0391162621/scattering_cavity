@@ -1,0 +1,15 @@
+site,group,ratio_low,ratio_high,freq_low,freq_high,region,method,source,read,note
+ベスビオ,volcano,1.65,1.87,1,24,深さ 6 km まで（主に 3 km まで）,直達波のスペクトルの傾き,Bianco et al. (1999),quotes,Qp⁻¹ 0.028，Qs⁻¹ 0.015 と 0.017
+デセプション島,volcano,1.9,3.2,6,30,,直達波のスペクトルとパルス幅,Martínez-Arévalo et al. (2003),abstract,
+ロングバレー,volcano,2.0,2.0,2,150,震源の深さ 3–9 km,深さ 2 km の孔内地震計のスペクトル,Prejean & Ellsworth (2001),full,カルデラ内で Qp 約 100，Qs 約 200．学位論文の章で確認
+アイスランド南西部,volcano,1.67,1.67,,,深さ 4 km まで,経路平均と層構造の逆解析,Menke et al. (1995),abstract,Qp 60，Qs 100
+大屯（台湾北部）,volcano,1.0,1.0,1,10,深さ 1–10 km,t* のトモグラフィ,Lin et al. (2024),full,Qp/Qs が約 1
+亀山島（台湾北部）,volcano,0.5,0.5,1,10,深さ約 12 km,t* のトモグラフィ,Lin et al. (2024),full,Qp/Qs が 2 に近い
+カンピ・フレグレイ,volcano,0.375,0.38,4,20,深さ 4 km まで,P はスペクトルの傾き，S はコーダ規格化,De Siena (2009),full,学位論文の表．P と S で方法が違う
+キラウエア東リフト,volcano,0.40,0.40,1,40,深さ 7 km の異常域,t* のトモグラフィ,Hansen et al. (2004),full,Qp 約 250，Qs 約 100
+ソルトン・トラフ下部地殻,volcano,0.65,0.65,0.5,25,下部地殻,t* の逆解析,Schlotterbeck & Abers (2001),abstract,
+関東,crust,1.28,2.36,1.5,24,,拡張コーダ規格化,Yoshimoto et al. (1993),abstract,周波数が高いほど小さい
+長野県西部,crust,1.26,2.69,25,102,上部地殻,拡張コーダ規格化,Yoshimoto et al. (1998),abstract,周波数が高いほど小さい
+韓国南東部,crust,1.1,1.2,1.5,24,地殻,拡張コーダ規格化,Chung & Sato (2001),full,
+南カリフォルニア,crust,1.2,1.2,2,30,深さ 22 km まで,t* のトモグラフィ,Hauksson & Shearer (2006),full,Qs/Qp の中央値
+ジャワヘティ高原,crust,1.40,1.62,1.5,24,深さ 19 km まで,拡張コーダ規格化,Shengelia et al. (2024),abstract,学会の要旨

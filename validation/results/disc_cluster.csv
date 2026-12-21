@@ -1,0 +1,4 @@
+medium,cells,misfit,scattered_misfit,scattered_energy_ratio,scattered_energy_ratio_low,scattered_energy_ratio_middle,scattered_energy_ratio_high,coda_ratio
+dry,8,0.4105,0.4713,1.1396,1.065,1.1024,1.1931,1.171
+gas,8,0.39,0.4659,1.1652,1.0395,1.1173,1.2324,1.2371
+liquid,8,0.3635,0.5224,1.2608,0.9937,1.165,1.3842,1.4699

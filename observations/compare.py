@@ -1,11 +1,13 @@
 """火山で観測された輸送平均自由行程と，P波と S波の減衰の比を，理論と比べる．
 
     python3 -m observations.compare table        # 観測を説明するのに必要なクラックの密度と長さ
+    python3 -m observations.compare table --disc # 同じ表を，3 次元（円盤状のクラック）の理論値で作る．散乱係数の比も出す
     python3 -m observations.compare variations   # ガスの硬さ，長さの分布，並び方による違いと，粘性による吸収
     python3 -m observations.compare figure       # docs/figures/ に図を書く
 
-観測値は mean_free_path.csv と attenuation_ratio.csv にある．理論値は theory_grid.py の表（2 次元，向きが
-ランダムで長さの揃ったクラック）を使う．波長は，観測された速度（クラックを含む媒質の速度）÷ 周波数とする．
+観測値は mean_free_path.csv と attenuation_ratio.csv にある．理論値は theory_grid.py の表（向きがランダムで
+長さの揃ったクラック．2 次元と，円盤状のクラックの 3 次元）を使う．波長は，観測された速度（クラックを含む媒質の
+速度）÷ 周波数とする．図は 2 次元の理論値で描く．
 """
 import argparse
 import csv
@@ -13,13 +15,15 @@ from pathlib import Path
 
 import numpy as np
 
-from observations.theory_grid import DENSITY, FILLINGS, KA, UNIT, load
+from observations.theory_grid import DENSITY, FILLINGS, KA, KA_DISC, UNIT, load
 from validation.limits import long_wave, short_wave
 
 HERE = Path(__file__).parent
 FIGURES = HERE.parent / 'docs' / 'figures'
 NUMBERS = ('freq_low', 'freq_high', 'length_low', 'length_high', 'velocity', 'ratio_low', 'ratio_high')
-TESTED = 0.4                                    # 直接計算で確かめた密度の上限
+TESTED = 0.4                                    # 直接計算で確かめた密度の上限（2 次元）
+CONNECTED = 0.3                                 # 円盤が互いにつながり始める密度の上の端（3 次元．Saenger ほか 2004 の引用）
+CONVERSION_SITE = '浅間'                        # P波と S波の変換を含む解析（Yamamoto & Sato 2010）のある場所
 
 
 def read(name):
@@ -35,8 +39,9 @@ def read(name):
 class Cracks:
     """長さの揃ったクラックの S波の輸送平均自由行程（表の補間）．長さの単位は半長，波長は媒質の中の値．"""
 
-    def __init__(self, table):
-        self.reach = KA[None, :] / table['velocity_S']              # 媒質の中の S波の波数 × 半長
+    def __init__(self, table, limit=TESTED, ka=KA):
+        self.limit = limit                                          # fit で探す密度の上限
+        self.reach = ka[None, :] / table['velocity_S']              # 媒質の中の S波の波数 × 半長
         self.transport = table['transport_S']                       # 輸送平均自由行程 ÷ 半長
         self.slowdown = table['velocity_S']                         # 媒質の速度 ÷ 母岩の速度
         in_wavelengths = self.transport * self.reach / (2 * np.pi)
@@ -71,7 +76,7 @@ class Cracks:
         """
         freq, length = np.asarray(freq, float), np.asarray(length, float)
         found = []
-        densities = np.geomspace(DENSITY[0], TESTED, 61)
+        densities = np.geomspace(DENSITY[0], self.limit, 61)
         for half in np.geomspace(0.02, 3.0, 90) * velocity / freq.min():
             reach = 2 * np.pi * freq * half / velocity
             if reach.max() > self.reach[:, -1].min() or reach.min() < self.reach[:, 0].max():
@@ -108,16 +113,24 @@ def points(group, end='middle'):
     return np.array(freq), np.array(length), group[0]['velocity']
 
 
-def table():
-    tables = load()
+def table(discs=False):
+    tables = load(discs)
     rows = read('mean_free_path.csv')
-    print('輸送平均自由行程 ÷ 波長 の下限 × 密度（密度 0.02–0.4 での範囲）と，そのときの クラック長 ÷ 波長')
+    limit, ka = (CONNECTED, KA_DISC) if discs else (TESTED, KA)
+    if discs:
+        print('3 次元（円盤状のクラック）の理論値．密度は半径の 3 乗の和 ÷ 体積，クラック長は直径')
+    inside = DENSITY <= limit + 1e-9
+    print(f'輸送平均自由行程 ÷ 波長 の下限 × 密度（密度 0.02–{limit:g} での範囲）と，そのときの クラック長 ÷ 波長')
     for name, t in tables.items():
-        c = Cracks(t)
-        product = c.shortest * DENSITY
-        print(f'  {name:12s} {product.min():.3f}–{product.max():.3f}   {c.best_length.min():.2f}–{c.best_length.max():.2f}')
+        c = Cracks(t, limit, ka)
+        product, best = (c.shortest * DENSITY)[inside], c.best_length[inside]
+        print(f'  {name:12s} {product.min():.3f}–{product.max():.3f}   {best.min():.2f}–{best.max():.2f}')
     print()
-    print('観測を説明するのに必要な密度の下限（最も不利な周波数で決まる）．* は確かめた範囲（0.4 まで）の外．')
+    if discs:
+        print(f'観測を説明するのに必要な密度の下限（最も不利な周波数で決まる）．* は円盤が互いにつながり始める密度（{limit} 程度まで）')
+        print('を超える値．3 次元の理論は，多数のクラックの直接計算とは比べていない．')
+    else:
+        print('観測を説明するのに必要な密度の下限（最も不利な周波数で決まる）．* は確かめた範囲（0.4 まで）の外．')
     print('かっこの中は，観測値の幅の両端を使った場合')
     print(f"{'':24s}{'周波数 Hz':>10s} {'ℓ* m':>10s} {'ℓ*/波長':>11s} {'波数×ℓ*':>8s}  " + '  '.join(f'{n:>22s}' for n in tables))
     for site, group in sites(rows).items():
@@ -126,29 +139,60 @@ def table():
         need = {}
         for end in ('middle', 'high', 'low'):
             f, value, _ = points(group, end)
-            need[end] = [max(Cracks(t).lowest_density(x) for x in value * f / velocity) for t in tables.values()]
+            need[end] = [max(Cracks(t, limit, ka).lowest_density(x) for x in value * f / velocity)
+                         for t in tables.values()]
         mark = '≦' if group[0]['bound'] == 'upper' else ' '
         print(f"{site:22s}{freq.min():5g}–{freq.max():<4g} {mark}{length.min():5.0f}–{length.max():<5.0f}"
               f" {in_wavelengths.min():5.2f}–{in_wavelengths.max():<5.2f} {2 * np.pi * in_wavelengths.min():7.1f}  "
-              + '  '.join(f"{n:7.3f}{'*' if n > TESTED else ' '} ({a:.2f}–{b:.2f})"
+              + '  '.join(f"{n:7.3f}{'*' if n > limit else ' '} ({a:.2f}–{b:.2f})"
                           for n, a, b in zip(need['middle'], need['high'], need['low'])))
     print()
     print('長さの揃ったクラックで，すべての周波数の値に合う最も短いクラックと，そのときの密度（対数の差が 0.2 以下，')
-    print('密度は 0.4 まで）．これより長いクラックでも，密度を長さにほぼ比例して増やせば合う')
+    print(f'密度は {limit} まで）．これより長いクラックでも，密度を長さにほぼ比例して増やせば合う')
+    fitted = {}
     for site, group in sites(rows).items():
         if group[0]['bound'] == 'upper':
             continue
         freq, length, velocity = points(group)
         for name, t in tables.items():
-            c = Cracks(t)
+            c = Cracks(t, limit, ka)
             found = c.fit(freq, length, velocity)
             if not len(found):
                 print(f'{site:22s}{name:12s} 合う組がない')
                 continue
             first = found[found[:, 0].argmin()]
             speed = c.at(first[1], 2 * np.pi * freq.min() * first[0] / velocity)[1][0]
+            fitted[site, name] = (2 * first[0], first[1], velocity / speed)
             print(f'{site:22s}{name:12s} クラック長 {2 * first[0]:4.0f} m 以上（最も長い波長の {2 * first[0] * freq.min() / velocity:.2f} 倍），'
                   f'密度 {first[1]:.2f}，S波速度は母岩の {speed:.2f} 倍')
+    if discs:
+        conversion({name: fitted[CONVERSION_SITE, name] for name in tables if (CONVERSION_SITE, name) in fitted})
+
+
+def conversion(cracks, freqs=(8.0, 11.3, 16.0)):
+    """浅間で求められた散乱係数の比（Yamamoto & Sato 2010 の要旨）にあたる量を，3 次元の理論で求める．
+
+    cracks は，中身の名前ごとの（直径 m，密度，母岩の S波速度 m/s）．上の表で観測の輸送平均自由行程に合った最も短い
+    クラックを使う．散乱係数は，波が単位距離を進む間に散乱される割合で，すべての散乱角を足した値と，散乱角が
+    30° を超える分だけの値を出す（前方への散乱は，等方的な散乱を仮定した解析では散乱として数えられにくい）．
+    """
+    from crackscatter import Family, Rock, disc
+    print()
+    print(f'{CONVERSION_SITE}の {freqs[0]:g}–{freqs[-1]:g} Hz での散乱係数の比．観測は P→S，S→S とも P→P の約 3 倍（要旨）．')
+    print('かっこの中は，散乱角が 30° を超える分だけで比べた値')
+    print(f"{'':12s}{'直径 m':>8s} {'密度':>5s}  {'P→S ÷ P→P':>24s}  {'S→S ÷ P→P':>24s}")
+    for name, (length, density, vs) in cracks.items():
+        result = disc.energy_transport(Rock(vs * UNIT.vp, vs, 2300.0), Family(density, length, FILLINGS[name]),
+                                       np.array(freqs))
+        step = result.angle[1] - result.angle[0]
+        ratios = []
+        for part in (result.pattern, result.pattern * (result.angle > np.radians(30))):
+            g = part.sum(-1) * step                                   # (周波数, 入る波, 出る波)
+            ratios.append((g[:, 0, 1] / g[:, 0, 0], g[:, 1, 1] / g[:, 0, 0]))
+        (ps, ss), (ps_wide, ss_wide) = ratios
+        print(f'{name:12s}{length:6.0f} {density:7.2f}  '
+              f'{ps.min():5.1f}–{ps.max():<4.1f} ({ps_wide.min():.1f}–{ps_wide.max():.1f})   '
+              f'{ss.min():5.1f}–{ss.max():<4.1f} ({ss_wide.min():.1f}–{ss_wide.max():.1f})')
 
 
 def variations():
@@ -354,4 +398,11 @@ def attenuation_ratio(tables, new_figure, ink, subtle, series):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('action', choices=('table', 'variations', 'figure'))
-    {'table': table, 'variations': variations, 'figure': figure}[parser.parse_args().action]()
+    parser.add_argument('--disc', action='store_true', help='table を 3 次元（円盤状のクラック）の理論値で作る')
+    chosen = parser.parse_args()
+    if chosen.disc and chosen.action != 'table':
+        parser.error('--disc は table でだけ使えます')
+    if chosen.action == 'table':
+        table(chosen.disc)
+    else:
+        {'variations': variations, 'figure': figure}[chosen.action]()

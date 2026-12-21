@@ -15,6 +15,9 @@ PyGMT は，リポジトリの .venv に入れて使う（GMT と Ghostscript �
 results/one_stage_table.npz）である．多数クラックの直接計算はやり直さない．正しい値を入れた一段階のモデルの包絡線だけは
 ここで計算し（3 プロセスで約 1 分），results/synthetic_figures_model.npz に残す．
 推定値の幅の図（ranges）は，validation.resampling の結果（results/resampling_ranges.csv）を読む．
+クラックのない媒質の図（random_*）は，validation.random_medium の結果（results/envelopes の exponential_*.npz と
+gaussian_*.npz，results/random_medium*.csv）を読む．random_stiffness だけは，validation.stiffness の結果
+（results/stiffness_*.csv）を読む．
 """
 import argparse
 import csv
@@ -1012,12 +1015,297 @@ def random_results(pdf=False):
     c.save('random_results', pdf)
 
 
+def random_ratio(pdf=False):
+    """直達波の減衰の比 P ÷ S と，それを第 2 段階に加えたときのクラックのモデルの合い方（validation.random_medium の ratio の結果）．"""
+    measured = {(r['case'], r['row']): r for r in read('random_medium_ratio_measured.csv')}
+    rows = [r for r in read('random_medium_ratio.csv') if float(r['p_share']) == 1.0]
+    cases = {'dry': ('synthetics with dry cracks', COLOUR['dry']), 'liquid': ('with liquid-filled cracks', COLOUR['liquid']),
+             'exponential': ('exponential-type random medium', RANDOM_SHADES['exponential'][1]),
+             'gaussian': ('Gaussian-type random medium', RANDOM_SHADES['gaussian'][1])}
+
+    def marks(view, y, value, each, colour):
+        for k, one in enumerate(each):
+            if np.isfinite(one):
+                fig.plot(x=[one], y=[y + 0.11 * (k - (len(each) - 1) / 2)], style='c0.13c', fill='white', pen=f'0.7p,{colour}',
+                         **view)
+        fig.plot(x=[value], y=[y], style='c0.24c', fill=colour, pen=f'0.6p,{INK}', **view)
+
+    def names(view, y, text, bold=False):
+        fig.text(x=view['region'][0], y=y, text=text, font=f"8p,{FONT}{'-Bold' if bold else ''},{INK}", justify='MR',
+                 offset='-0.2c/0c', no_clip=True, **view)
+
+    width, left, unit = 10.3, 6.2, 0.46                                  # unit は 1 行の高さ（cm）
+    tall, small = (len(cases) + 1) * len(BANDS) * unit, (len(cases) + 1) * unit
+    c = Canvas(17.0, 1.95 + small + 1.55 + tall + 0.75)
+    fig = c.fig
+
+    # (a) 直達波の窓で測った比．帯域ごと
+    c.move(left, 1.95 + small + 1.55)
+    span = (0.3, 5.0)
+    view = dict(region=[*span, 0, (len(cases) + 1) * len(BANDS)], projection=f'X{width}cl/{tall}c')
+    fig.basemap(frame=['wSne', 'x' + ticks((0.3, 0.5, 1, 2, 3, 5), (0.4, 0.6, 0.7, 0.8, 0.9, 4))
+                       + '+lP-wave attenuation (1/Q) divided by S-wave attenuation'], **view)
+    for g, (band, title) in enumerate(BANDS.items()):
+        top = (len(cases) + 1) * (len(BANDS) - g)
+        if g:
+            fig.plot(x=span, y=[top, top], pen=f'0.25p,{GRID}', **view)
+        names(view, top - 0.5, title.capitalize(), True)
+        for k, (case, (text, colour)) in enumerate(cases.items()):
+            each = [float(measured[case, f'layout_{seed}'][band]) for seed in data.SEEDS]
+            marks(view, top - 1.5 - k, float(measured[case, 'all'][band]), each, colour)
+            names(view, top - 1.5 - k, text)
+    fig.basemap(frame=['wSne'], **view)
+    heading(fig, '(a) P-to-S attenuation ratio measured around the direct arrivals')
+
+    # (b) 平均自由行程と比の両方を使った第 2 段階で残る差
+    c.move(left, 1.95)
+    fine, poor = float(rows[0]['fine']), float(rows[0]['poor'])
+    view = dict(region=[0, 1.2, 0, len(cases) + 1], projection=f'X{width}c/{small}c')
+    fig.plot(x=[0, fine, fine, 0], y=[0, 0, len(cases) + 1, len(cases) + 1], fill=PAPER, **view)
+    fig.basemap(frame=['wSne', 'xa0.2f0.1+lLargest log difference from the mean free paths and the ratios'], **view)
+    fig.plot(x=[fine] * 2, y=[0, len(cases) + 1], pen=f'0.8p,{GREY}', **view)
+    fig.plot(x=[poor] * 2, y=[0, len(cases) + 1], pen=f'0.8p,{GREY},3_2:0', **view)
+    names(view, len(cases) + 0.5, 'Two-stage with the ratio', True)
+    for k, (case, (text, colour)) in enumerate(cases.items()):
+        part = [r for r in rows if r['case'] == case]
+        assert len(part) == 3, (case, len(part))
+        marks(view, len(cases) - k - 0.5, min(float(r['joint_gap']) for r in part),
+              [min(float(r[f'layout_{seed}']) for r in part) for seed in data.SEEDS], colour)
+        names(view, len(cases) - k - 0.5, text)
+    heading(fig, '(b) Ratio added: how far the best crack model stays from stage 1')
+
+    c.key(0.3, 0.75, '', style='c0.24c', fill=GREY, pen=f'0.6p,{INK}', length=0.3)
+    c.write(0.75, 0.75, f'mean of the {len(data.SEEDS)} layouts')
+    c.key(0.3, 0.3, '', style='c0.13c', fill='white', pen=f'0.7p,{GREY}', length=0.3)
+    c.write(0.75, 0.3, 'each single layout')
+    c.key(4.3, 0.75, 'shaded: fits as well as cracks, by the criteria set before the analysis', band=PAPER, pen=None, length=0.55)
+    c.key(4.3, 0.3, 'at or right of the broken line: does not fit', pen=f'0.8p,{GREY},3_2:0', length=0.55)
+    c.save('random_ratio', pdf)
+
+
+def named_ticks(labels):
+    """目盛りに文字を書くための指定（frame に渡す）．labels は {位置: 文字}．"""
+    path = Path(SCRATCH.name) / f"named_{'_'.join(f'{x:g}{text}' for x, text in labels.items())}.txt".replace(' ', '')
+    path.write_text(''.join(f'{x:g} a {text}\n' for x, text in labels.items()))
+    return f'c{path}'
+
+
+def random_stiffness(pdf=False):
+    """中身の硬さを連続に変えたクラックのモデルが，平均的な波の測定値にどれだけ合うか（validation.stiffness の結果）．"""
+    curves, fits = read('stiffness_curve.csv'), read('stiffness_fit.csv')
+    limits = {r['kind']: float(r['tolerance']) for r in read('stiffness_limits.csv')}
+    cases = {'dry': ('synthetics with dry cracks', COLOUR['dry']), 'liquid': ('with liquid-filled cracks', COLOUR['liquid']),
+             'exponential': ('exponential-type random medium', RANDOM_SHADES['exponential'][1]),
+             'gaussian': ('Gaussian-type random medium', RANDOM_SHADES['gaussian'][1])}
+    stages = (('ratio', 'attenuation ratio only'), ('ratio+speed', 'ratio and speeds'), ('all', 'all measured quantities'))
+    c = Canvas(17.0, 13.8)
+    fig = c.fig
+
+    # (a) 硬さごとの差の最小値．横軸は硬さの番号（対数で等間隔）で，両端の空と液体入りは，少し離して置く
+    width, height, left, gap, base = 4.5, 3.9, 1.35, 0.75, 8.8
+    stiff = [r['stiffness'] for r in curves if (r['case'], r['stage']) == ('dry', 'ratio')]
+    place = [-1.4, *range(1, len(stiff) - 1), len(stiff) + 0.4]                    # 空，硬さ 25 通り，液体入り
+    marks = {place[0]: 'dry', place[-1]: 'liquid', **{stiff.index(text): text for text in ('0.1', '1', '10', '100')}}
+    edge = [-3.6, 29.6]
+    assert len(stiff) == 27 and all(float(stiff[k]) == float(f'{10 ** ((k - 10) / 6):.3g}') for k in range(1, 26))
+    for j, (stage, title) in enumerate(stages):
+        c.move(left + j * (width + gap), base)
+        upper = limits[f'upper_{stage}']
+        view = dict(region=[*edge, 0, 6], projection=f'X{width}c/{height}c')
+        fig.plot(x=[*edge, *edge[::-1]], y=[0, 0, 1, 1], fill=PAPER, **view)
+        fig.basemap(frame=['WSrt' if j == 0 else 'wSrt', 'x' + named_ticks(marks) + '+lStiffness of the filling, C',
+                           'ya1f0.5' + ('+lSmallest gap, in tolerances' if j == 0 else '')], **view)
+        fig.plot(x=edge, y=[1, 1], pen=f'0.8p,{GREY}', **view)
+        fig.plot(x=edge, y=[upper, upper], pen=f'0.8p,{GREY},3_2:0', **view)
+        for case, (_, colour) in cases.items():
+            gaps = [float(r['gap']) for r in curves if (r['case'], r['stage']) == (case, stage)]
+            assert len(gaps) == len(stiff)
+            fig.plot(x=place[1:-1], y=gaps[1:-1], pen=f'1.4p,{colour}', **view)
+            fig.plot(x=[place[0], place[-1]], y=[gaps[0], gaps[-1]], style='c0.17c', fill=colour, pen=f'0.4p,{INK}', **view)
+        fig.text(position='TL', text=f'Stage {j + 1}: {title}', font=f'8p,{FONT},{INK}', justify='BL', offset='0c/0.1c', no_clip=True)
+        if j == 0:
+            fig.text(position='TL', text='(a) How far the best crack model stays from the measured mean wave, for each stiffness of the filling',
+                     font=f'8.5p,{FONT},{INK}', justify='BL', offset='-1.0c/0.55c', no_clip=True)
+    for k, (case, (text, colour)) in enumerate(cases.items()):
+        c.key(0.3 + 5.6 * (k % 2), 7.45 - 0.42 * (k // 2), text, pen=f'1.4p,{colour}', length=0.55)
+    c.key(0.3, 6.61, 'shaded: overlaps, by the criteria set before the calculation', band=PAPER, length=0.55)
+    c.key(9.3, 6.61, 'at or above the broken line: does not overlap', pen=f'0.8p,{GREY},3_2:0', length=0.55)
+
+    # (b) 指数関数型の媒質の測定値と，段階 2，段階 3 で最もよく合ったクラックのモデル
+    case, colour, pale = 'exponential', RANDOM_SHADES['exponential'][1], RANDOM_SHADES['exponential'][3]
+    seen = {r['band']: r for r in read('stiffness_measured.csv') if r['case'] == case}
+    model = {stage: {r['band']: r for r in read('stiffness_model.csv') if (r['case'], r['stage']) == (case, stage)}
+             for stage in ('ratio+speed', 'all')}
+    best = {r['stage']: r['stiffness'] for r in fits if r['case'] == case}
+    both = lambda band: seen[band]['usable_P'] == '1' and seen[band]['usable_S'] == '1'
+    width, height, left, step, base = 2.45, 3.1, 1.05, 3.3, 2.15
+    # (見出し, 測った値の列, 使える帯域, 許容幅, 対数の軸か, 範囲, 目盛り)
+    panels = (('P-to-S attenuation ratio', 'ratio', both, lambda band: max(limits['ratio'], 2 * float(seen[band]['ratio_log_error'])),
+               True, [0.5, 2.0], (0.5, 0.7, 1, 1.5, 2)),
+              ('S speed / matrix', 'speed_S', lambda band: seen[band]['usable_S'] == '1',
+               lambda band: max(limits['speed'], 2 * float(seen[band]['speed_error_S'])), False, [0.94, 1.05], None),
+              ('P speed / matrix', 'speed_P', lambda band: seen[band]['usable_P'] == '1',
+               lambda band: max(limits['speed'], 2 * float(seen[band]['speed_error_P'])), False, [0.94, 1.05], None),
+              ('S mean free path', 'path_S', lambda band: seen[band]['usable_S'] == '1',
+               lambda band: max(limits['rate_S'], 2 * float(seen[band]['rate_log_error_S'])), True, [1, 120], (1, 3, 10, 30, 100)),
+              ('P mean free path', 'path_P', lambda band: seen[band]['usable_P'] == '1',
+               lambda band: max(limits['rate_P'], 2 * float(seen[band]['rate_log_error_P'])), True, [1, 120], (1, 3, 10, 30, 100)))
+    lines = (('ratio+speed', -0.2, f'1p,{GREY},3_2:0', 's0.17c', 'white', f'0.8p,{GREY}'),
+             ('all', 0.2, f'1p,{INK}', 'd0.19c', INK, f'0.4p,{INK}'))
+    for j, (title, column, usable, wide, log, span, shown) in enumerate(panels):
+        c.move(left + j * step, base)
+        view = dict(region=[0.45, 3.55, *span], projection=f"X{width}c/{height}c{'l' if log else ''}")
+        fig.basemap(frame=['WSrt', 'x' + named_ticks({1: 'low', 2: 'middle', 3: 'high'}),
+                           'y' + (ticks(shown) if log else 'a0.02f0.01')], **view)
+        for stage, shift, pen, style, fill, edge in lines:
+            values = [float(model[stage][band][column]) for band in data.BANDS]
+            fig.plot(x=[k + 1 + shift for k in range(3)], y=values, pen=pen, **view)
+            fig.plot(x=[k + 1 + shift for k in range(3)], y=values, style=style, fill=fill, pen=edge, **view)
+        for k, band in enumerate(data.BANDS):
+            value = float(seen[band][column])
+            if usable(band):
+                ends = [value * np.exp(-wide(band)), value * np.exp(wide(band))] if log else [value - wide(band), value + wide(band)]
+                fig.plot(x=[k + 1, k + 1], y=ends, pen=f'5p,{pale}', **view)
+                fig.plot(x=[k + 1], y=[value], style='c0.22c', fill=colour, pen=f'0.5p,{INK}', **view)
+            else:
+                fig.plot(x=[k + 1], y=[value], style='c0.2c', fill='white', pen=f'0.8p,{colour}', **view)
+        fig.text(position='TL', text=title, font=f'8p,{FONT},{INK}', justify='BL', offset='0c/0.1c', no_clip=True)
+        if j == 0:
+            fig.text(position='TL', text='(b) Exponential-type random medium: measured mean wave in the three bands, and the best crack models',
+                     font=f'8.5p,{FONT},{INK}', justify='BL', offset='-0.7c/0.55c', no_clip=True)
+    c.key(0.3, 1.05, '', band=pale, length=0.3)
+    c.key(0.3, 1.05, 'measured, with the tolerance', style='c0.22c', fill=colour, pen=f'0.5p,{INK}', length=0.3)
+    c.key(0.3, 0.6, 'measured, band not used (mean wave too weak)', style='c0.2c', fill='white', pen=f'0.8p,{colour}', length=0.3)
+    c.key(8.0, 1.05, '', pen=lines[0][2], length=0.7)
+    c.key(8.0, 1.05, f"best crack model for the ratio and speeds (C = {best['ratio+speed']})", style=lines[0][3], fill=lines[0][4],
+          pen=lines[0][5], length=0.7)
+    c.key(8.0, 0.6, '', pen=lines[1][2], length=0.7)
+    c.key(8.0, 0.6, f"best crack model for all quantities (C = {best['all']})", style=lines[1][3], fill=lines[1][4], pen=lines[1][5],
+          length=0.7)
+    c.save('random_stiffness', pdf)
+
+
+def random_lengths(pdf=False):
+    """長さに分布のあるクラックのモデルが，平均的な波の測定値にどれだけ合うか（validation.lengths の結果）．"""
+    profiles = read('lengths_profile.csv')
+    limits = {r['kind']: float(r['tolerance']) for r in read('lengths_limits.csv')}
+    cases = {'dry': ('synthetics with dry cracks', COLOUR['dry']), 'liquid': ('with liquid-filled cracks', COLOUR['liquid']),
+             'exponential': ('exponential-type random medium', RANDOM_SHADES['exponential'][1]),
+             'gaussian': ('Gaussian-type random medium', RANDOM_SHADES['gaussian'][1])}
+    c = Canvas(17.0, 14.0)
+    fig = c.fig
+    height, base = 3.9, 9.05
+
+    # (a) 探した長さの分布．半長 0.25–2.5 の全体を使ったときの，密度に占める割合（長さの対数あたり）
+    low, high = 0.25, 2.5
+    c.move(1.25, base)
+    view = dict(region=[0.2, 3.1, 0, 2.3], projection=f'X3.9cl/{height}c')
+    fig.basemap(frame=['WSrt', 'x' + ticks((0.25, 0.5, 1, 2.5)) + '+lCrack half-length', 'ya0.5f0.25+lShare of crack density'], **view)
+    half = np.geomspace(low, high, 121)
+    for exponent, shade in ((1, '#b9b7b1'), (3, '#7d7b76'), (5, '#2b2a28')):
+        share = half ** (3.0 - exponent)
+        share = share / (((share[1:] + share[:-1]) / 2) * np.diff(np.log(half))).sum()
+        fig.plot(x=half, y=share, pen=f'1.4p,{shade}', **view)
+    for x, y, text, justify, offset in ((high, 2.02, '@~g@~ = 1', 'RM', '-0.2c/0c'), (low, 2.02, '@~g@~ = 5', 'LM', '0.2c/0c'),
+                                        (np.sqrt(low * high), 0.434, '@~g@~ = 3', 'CB', '0c/0.1c')):
+        fig.text(x=x, y=y, text=text, font=f'8p,{FONT},{INK}', justify=justify, offset=offset, **view)
+    fig.text(position='TL', text='(a) Length distributions searched', font=f'8.5p,{FONT},{INK}', justify='BL',
+             offset='-0.9c/0.55c', no_clip=True)
+    fig.text(position='TL', text='widest range of lengths', font=f'8p,{FONT},{INK}', justify='BL', offset='0c/0.1c', no_clip=True)
+
+    # (b) 段階 3（測れた量すべて）の差の最小値．左は長さの範囲の広さごと，右は最も広い範囲での指数ごと
+    upper = limits['upper_all']
+    panels = (('span', [0.88, 11.4], 'l', 'x' + ticks((1, 2, 3, 5, 10)) + '+lLongest / shortest length', 'by width of the length range'),
+              ('exponent_widest', [0.7, 5.3], '', 'xa1f0.5+lExponent @~g@~', 'by exponent, widest range of lengths'))
+    for j, (kind, edge, log, axis, title) in enumerate(panels):
+        c.move(7.0 + j * 5.0, base)
+        view = dict(region=[*edge, 0, 6], projection=f'X4.4c{log}/{height}c')
+        fig.plot(x=[*edge, *edge[::-1]], y=[0, 0, 1, 1], fill=PAPER, **view)
+        fig.basemap(frame=['WSrt' if j == 0 else 'wSrt', axis, 'ya1f0.5' + ('+lSmallest gap, in tolerances' if j == 0 else '')], **view)
+        fig.plot(x=edge, y=[1, 1], pen=f'0.8p,{GREY}', **view)
+        fig.plot(x=edge, y=[upper, upper], pen=f'0.8p,{GREY},3_2:0', **view)
+        for case, (_, colour) in cases.items():
+            rows = [r for r in profiles if (r['case'], r['stage'], r['kind']) == (case, 'all', kind)]
+            assert len(rows) == (13 if kind == 'span' else 9)
+            x, y = [float(r['value']) for r in rows], [float(r['gap']) for r in rows]
+            fig.plot(x=x, y=y, pen=f'1.4p,{colour}', **view)
+            fig.plot(x=x, y=y, style='c0.12c', fill=colour, pen=f'0.3p,{INK}', **view)
+        fig.text(position='TL', text=title, font=f'8p,{FONT},{INK}', justify='BL', offset='0c/0.1c', no_clip=True)
+        if j == 0:
+            fig.text(position='TL', text='(b) Smallest gap from the measured mean wave, in all quantities',
+                     font=f'8.5p,{FONT},{INK}', justify='BL', offset='-1.0c/0.55c', no_clip=True)
+    for k, (case, (text, colour)) in enumerate(cases.items()):
+        c.key(0.3 + 5.6 * (k % 2), 7.7 - 0.42 * (k // 2), text, pen=f'1.4p,{colour}', length=0.55)
+    c.key(0.3, 6.86, 'shaded: overlaps, by the criteria set before the calculation', band=PAPER, length=0.55)
+    c.key(9.3, 6.86, 'at or above the broken line: does not overlap', pen=f'0.8p,{GREY},3_2:0', length=0.55)
+
+    # (c) 指数関数型の媒質の測定値と，2 つのクラックのモデル（近似なしの理論の値）
+    case, colour, pale = 'exponential', RANDOM_SHADES['exponential'][1], RANDOM_SHADES['exponential'][3]
+    seen = {r['band']: r for r in read('stiffness_measured.csv') if r['case'] == case}
+    exact = read('lengths_exact_model.csv')
+    model = {kind: {r['band']: r for r in exact if (r['kind'], r['case'], r['stage']) == (kind, case, 'all')} for kind in ('paths', 'best')}
+    assert all(len(model[kind]) == 3 and float(r['low']) < float(r['high']) for kind in model for r in model[kind].values())
+    assert all(min(float(r['size_P']), float(r['size_S'])) >= 0.2 for kind in model for r in model[kind].values())
+    both = lambda band: seen[band]['usable_P'] == '1' and seen[band]['usable_S'] == '1'
+    width, height, left, step, base = 2.45, 3.1, 1.05, 3.3, 2.4
+    # (見出し, 測った値の列, 使える帯域, 許容幅, 対数の軸か, 範囲, 目盛り)
+    panels = (('P-to-S attenuation ratio', 'ratio', both, lambda band: max(limits['ratio'], 2 * float(seen[band]['ratio_log_error'])),
+               True, [0.5, 2.0], (0.5, 0.7, 1, 1.5, 2)),
+              ('S speed / matrix', 'speed_S', lambda band: seen[band]['usable_S'] == '1',
+               lambda band: max(limits['speed'], 2 * float(seen[band]['speed_error_S'])), False, [0.86, 1.05], None),
+              ('P speed / matrix', 'speed_P', lambda band: seen[band]['usable_P'] == '1',
+               lambda band: max(limits['speed'], 2 * float(seen[band]['speed_error_P'])), False, [0.86, 1.05], None),
+              ('S mean free path', 'path_S', lambda band: seen[band]['usable_S'] == '1',
+               lambda band: max(limits['rate_S'], 2 * float(seen[band]['rate_log_error_S'])), True, [1, 120], (1, 3, 10, 30, 100)),
+              ('P mean free path', 'path_P', lambda band: seen[band]['usable_P'] == '1',
+               lambda band: max(limits['rate_P'], 2 * float(seen[band]['rate_log_error_P'])), True, [1, 120], (1, 3, 10, 30, 100)))
+    lines = (('paths', -0.2, f'1p,{GREY},3_2:0', 't0.2c', 'white', f'0.8p,{GREY}'),
+             ('best', 0.2, f'1p,{INK}', 'd0.19c', INK, f'0.4p,{INK}'))
+    for j, (title, column, usable, wide, log, span, shown) in enumerate(panels):
+        c.move(left + j * step, base)
+        view = dict(region=[0.45, 3.55, *span], projection=f"X{width}c/{height}c{'l' if log else ''}")
+        fig.basemap(frame=['WSrt', 'x' + named_ticks({1: 'low', 2: 'middle', 3: 'high'}),
+                           'y' + (ticks(shown) if log else 'a0.04f0.02')], **view)
+        for kind, shift, pen, style, fill, edge in lines:
+            values = [float(model[kind][band][column]) for band in data.BANDS]
+            fig.plot(x=[k + 1 + shift for k in range(3)], y=values, pen=pen, **view)
+            fig.plot(x=[k + 1 + shift for k in range(3)], y=values, style=style, fill=fill, pen=edge, **view)
+        for k, band in enumerate(data.BANDS):
+            value = float(seen[band][column])
+            if usable(band):
+                ends = [value * np.exp(-wide(band)), value * np.exp(wide(band))] if log else [value - wide(band), value + wide(band)]
+                fig.plot(x=[k + 1, k + 1], y=ends, pen=f'5p,{pale}', **view)
+                fig.plot(x=[k + 1], y=[value], style='c0.22c', fill=colour, pen=f'0.5p,{INK}', **view)
+            else:
+                fig.plot(x=[k + 1], y=[value], style='c0.2c', fill='white', pen=f'0.8p,{colour}', **view)
+        fig.text(position='TL', text=title, font=f'8p,{FONT},{INK}', justify='BL', offset='0c/0.1c', no_clip=True)
+        if j == 0:
+            fig.text(position='TL', text='(c) Exponential-type random medium: measured mean wave, and two crack models with a spread of lengths',
+                     font=f'8.5p,{FONT},{INK}', justify='BL', offset='-0.7c/0.55c', no_clip=True)
+
+    def named(kind):
+        one = model[kind]['low']
+        return f"C = {one['stiffness']}, half-lengths {float(one['low']):.2f} to {float(one['high']):.2f}, @~g@~ = {float(one['exponent']):g}"
+
+    c.key(0.3, 1.3, '', band=pale, length=0.3)
+    c.key(0.3, 1.3, 'measured, with the tolerance', style='c0.22c', fill=colour, pen=f'0.5p,{INK}', length=0.3)
+    c.key(8.0, 1.3, 'measured, band not used (mean wave too weak)', style='c0.2c', fill='white', pen=f'0.8p,{colour}', length=0.3)
+    c.key(0.3, 0.85, '', pen=lines[0][2], length=0.7)
+    c.key(0.3, 0.85, f"crack model closest in the mean free paths alone ({named('paths')})", style=lines[0][3], fill=lines[0][4],
+          pen=lines[0][5], length=0.7)
+    c.key(0.3, 0.4, '', pen=lines[1][2], length=0.7)
+    c.key(0.3, 0.4, f"crack model closest in all quantities ({named('best')})", style=lines[1][3], fill=lines[1][4], pen=lines[1][5],
+          length=0.7)
+    c.save('random_lengths', pdf)
+
+
 DRAWINGS = {'concept': concept, 'flow': flow, 'structure': structure, 'waveforms': waveforms,
             'envelope_making': envelope_making,
             'envelopes_two_stage': envelopes_two_stage, 'two_stage_results': two_stage_results,
             'envelopes_one_stage': envelopes_one_stage, 'one_stage_misfit': one_stage_misfit,
             'one_stage_estimates': one_stage_estimates, 'region': region, 'ranges': ranges,
-            'random_structure': random_structure, 'random_envelopes': random_envelopes, 'random_results': random_results}
+            'random_structure': random_structure, 'random_envelopes': random_envelopes, 'random_results': random_results,
+            'random_ratio': random_ratio, 'random_stiffness': random_stiffness, 'random_lengths': random_lengths}
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

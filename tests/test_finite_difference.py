@@ -68,11 +68,22 @@ class FiniteDifferenceTest(unittest.TestCase):
         self.assertEqual(rm.shear_speeds(waves), {'low': 0.97, 'middle': 0.99, 'high': 0.99})
         waves['low'] = (0.9, 1.0, 0.1)
         self.assertEqual(rm.shear_speeds(waves)['low'], UNIT.vs)
+        self.assertEqual(rm.shear_speeds(waves, UNIT.vp)['low'], UNIT.vp)       # P波に使うときは，母岩の P波速度に戻る
 
     def test_verdict_follows_the_preset_criteria(self):
         """一段階の方法の判定は，事前に決めた 2 つの値で 3 つに分かれる．"""
         fine, poor = rm.CRITERIA['couple']
         self.assertEqual([rm.verdict(v, 'couple') for v in (fine, (fine + poor) / 2, poor)], ['合う', '区別は弱い', '合わない'])
+
+    def test_limits_of_the_ratio_fit_come_from_the_crack_synthetics(self):
+        """減衰の比を加えた第 2 段階の基準は，正しい中身での差の最大値と，取り違えた中身での差の最小値．
+
+        空とガス入りは区別できないので，空の合成波形にガス入りを仮定した値は，どちらにも数えない．
+        """
+        reference = {'dry': {'dry': 0.10, 'gas': 0.05, 'liquid': 1.1}, 'liquid': {'dry': 1.2, 'gas': 0.9, 'liquid': 0.3}}
+        self.assertEqual(rm.joint_limits(reference), (0.3, 0.9))
+        self.assertEqual([rm.judged(v, 0.3, 0.9) for v in (0.3, 0.6, 0.9)], ['合う', '区別は弱い', '合わない'])
+        self.assertEqual([rm.kind(name) for name in ('dry', 'gas', 'liquid')], ['dry or gas', 'dry or gas', 'liquid'])
 
     def test_rough_estimate_has_the_right_limits(self):
         """1 回散乱の近似の概算は，波長が長いと等方散乱の値になり，波長が短いと前方への散乱が強くなる．"""

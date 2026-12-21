@@ -3,6 +3,7 @@
     python3 -m validation.random_medium check                # 差分法の検算（一様な媒質で解析解と比べる．約 2 分）
     python3 -m validation.random_medium run --workers 3      # ランダム媒質の合成波形（差分法）．できた分は残り，続きから再開する
     python3 -m validation.random_medium solve                # 二段階と一段階の方法で解き，クラックの合成波形での結果と比べる
+    python3 -m validation.random_medium ratio                # 第 2 段階に，直達波の減衰の比 P ÷ S を加えた場合（solve のあとに行う）
 
 ねらい：包絡線から求めたクラックの半長，密度，中身が「クラックがある証拠」になるかを確かめる．クラックが 1 本もない
 媒質の包絡線にも，クラックのモデルがクラックの合成波形と同じ程度に合うなら，証拠にはならない．
@@ -25,6 +26,24 @@ results/one_stage_invert.csv と results/two_stage_cracks.csv の，配置 6 通
       その間        ：区別は弱い
   二段階の方法：第 2 段階で，3 つの帯域の平均自由行程に対数で 0.15 以内に合う半長と密度があれば「合う」
       （クラックの合成波形で使った目安と同じ．正しい中身を仮定したクラックの合成波形での差は 0.04–0.12）．
+
+ratio は，validation.resampling の ratio と同じ方法を，ランダム媒質にも使う．新しい波形の計算はしない．第 2 段階で，帯域ごとの
+平均自由行程に加えて，直達波の減衰（1/Q）の比 P ÷ S を使う．比べる相手は，一段階の方法のモデルの包絡線
+（results/one_stage_table.npz）に同じ測り方をして求めた比である．窓の位置を決める速度と第 1 段階の速度には，solve と同じく，
+波形から測った平均的な波の速度を使う（クラックの合成波形も，同じ手順で解き直す）．
+
+ratio の判定の基準（ランダム媒質にこの解析を使う前に決めた．値は，クラックの合成波形だけから，実行のたびに求める．
+保存してある合成波形では，「合う」が 0.328 以下，「合わない」が 0.952 以上になった）．
+配置 6 通りの平均の波形で，モデルの爆発の震源が出す P波の割合を正しい値の 1 としたときの，平均自由行程と比の両方を使った差
+（対数の差の絶対値の，帯域と 2 つの量についての最大）を，中身の仮定 3 通りのうち最も小さいもので比べる．
+      「合う」      ：クラックの合成波形に正しい中身を仮定したときの差の最大値以下（空の合成波形に空，液体入りに液体入り）
+      「合わない」  ：クラックの合成波形に取り違えた中身を仮定したときの差の最小値以上（空の合成波形に液体入り，液体入りの
+                      合成波形に空かガス入り．空とガス入りは区別できないので，空の合成波形にガス入りは数えない）
+      その間        ：区別は弱い
+もう 1 つ，選ばれる中身の種類（空かガス入り，または液体入り）が，一段階の方法（爆発と断層型の両方を使ったときに残差が
+最も小さい中身）と同じになるかを見る．クラックの合成波形で同じになることを先に確かめる．そのうえで，ランダム媒質で
+食い違えば，クラックと見分ける手がかりになるとみなす．配置 1 つずつの値と，P波の割合を 0.8 としたときの値には，基準を
+決めず，並べるだけにする．
 """
 import argparse
 import csv
@@ -49,6 +68,7 @@ from validation.dense_media import UNIT
 
 RESULTS = Path(__file__).parent / 'results'
 SOLVED = RESULTS / 'random_medium.csv'
+RATIOS = RESULTS / 'random_medium_ratio.csv'
 BOX = 88.0                      # 計算する正方形の 1 辺．ゆらぎの場もこの周期で作る
 SPACING = 0.1                   # 格子間隔
 LAYER = 2.0                     # 吸収境界の厚さ
@@ -67,6 +87,9 @@ RANDOM = ('exponential', 'gaussian')
 # 判定の基準（冒頭の説明を参照）．(合うとみなす上限, 合わないとみなす下限)
 CRITERIA = {'couple': (0.108, 0.145), 'explosion': (0.095, 0.134), 'explosion+couple': (0.102, 0.202)}
 TOLERANCE = 0.15
+BLAST_SHARES = (1.0, 0.8)       # ratio で，モデルの爆発の震源に仮定する P波の割合．判定は，正しい値の 1 で行う
+# ratio の基準を決めるのに使う，クラックの合成波形での取り違えた中身（冒頭の説明を参照）
+WRONG = {'dry': ('liquid',), 'liquid': ('dry', 'gas')}
 INNER = 1.5                     # 震源のまわりの，散乱体のない範囲の半径（クラックでは data.CLEAR．ゆらぎでは CLEAR の中央）
 SEEN = 0.2                      # 平均的な波の振幅（最も内側の円で，媒質が一様なときとの比）がこれより小さい帯域では，速度を測れないとみなす
 
@@ -236,11 +259,11 @@ def check():
 
 # ---- 解析 -------------------------------------------------------------------------------
 
-def coherent(case, source='couple'):
-    """平均的な波（観測点と配置について平均した波）÷ 媒質が一様なときの波．形は (円, 周波数)．
+def layout_ratios(case, source='couple'):
+    """配置ごとの，全体の波 ÷ 媒質が一様なときの波．形は (配置, 円, 周波数)．
 
     断層型の震源では接線成分（S波），爆発の震源では動径成分（P波）を使う．周波数と円ごとに，全体の波を，媒質が
-    一様なときの波に射影した比（複素数）を求め，配置について平均する．
+    一様なときの波に射影した比（複素数）を求める．
     """
     k = list(data.SOURCES).index(source)
     ratios = []
@@ -252,23 +275,34 @@ def coherent(case, source='couple'):
         rings = [saved['ring'] == i for i in range(len(data.RINGS))]
         ratios.append([(np.conj(plain[:, ring]) * total[:, ring]).sum(1) / (np.abs(plain[:, ring]) ** 2).sum(1)
                        for ring in rings])
-    return np.mean(ratios, 0)
+    return np.array(ratios)
 
 
-def mean_wave(case, source='couple'):
+def coherent(case, source='couple'):
+    """平均的な波（観測点と配置について平均した波）÷ 媒質が一様なときの波．形は (円, 周波数)．"""
+    return layout_ratios(case, source).mean(0)
+
+
+def band_frequencies(band):
+    """平均的な波の当てはめに使う周波数：(data.OMEGA の中で使うものの印, その角周波数, 重み（合計 1）)．"""
+    weight = (data.band_weight(data.OMEGA, band) * data.OMEGA.real) ** 2
+    used = weight > 1e-3 * weight.max()
+    return used, data.OMEGA[used], weight[used] / weight[used].sum()
+
+
+def mean_wave(case, source='couple', ratio=None):
     """平均的な波の速度，散乱の平均自由行程，最も内側の円での振幅（媒質が一様なときとの比）．帯域ごと．
 
     coherent の比に exp((i ω Δs - γ)(r - INNER)) を当てはめる（Δs は遅さの増分，γ は振幅の減る割合．帯域の中では
     一定とする）．複素数のまま差の 2 乗和を最小にするので，平均的な波が小さくなった遠くの円の位相には左右されない．
+    ratio を渡すと，coherent の代わりにその比（形は同じ）を使う．配置を抜いた平均や，理論の波から作った比に使う．
     """
-    ratio = coherent(case, source)
+    ratio = coherent(case, source) if ratio is None else ratio
     reach = np.array(list(data.RINGS))[:, None] - INNER
     speed0 = UNIT.vs if source == 'couple' else UNIT.vp
     out = {}
     for band in data.BANDS:
-        weight = (data.band_weight(data.OMEGA, band) * data.OMEGA.real) ** 2
-        used = weight > 1e-3 * weight.max()
-        omega, share = data.OMEGA[used], weight[used] / weight[used].sum()
+        used, omega, share = band_frequencies(band)
 
         def gap(p):
             return (share * np.abs(ratio[:, used] - np.exp((1j * omega * p[0] - np.exp(p[1])) * reach)) ** 2).sum()
@@ -280,13 +314,13 @@ def mean_wave(case, source='couple'):
     return out
 
 
-def shear_speeds(waves):
+def shear_speeds(waves, plain=UNIT.vs):
     """第 1 段階に渡す S波の速度．帯域ごとの平均的な波の速度を使う．
 
     平均的な波が最も内側の円に届く前に小さくなって測れない帯域（振幅が SEEN より小さい）では，一つ低い帯域の値を使う
-    （最も低い帯域で測れなければ，母岩の速度）．
+    （最も低い帯域で測れなければ，母岩の速度 plain）．P波の速度を決めるときは，P波の平均的な波と，母岩の P波速度を渡す．
     """
-    speeds, last = {}, UNIT.vs
+    speeds, last = {}, plain
     for band in data.BANDS:
         speed, _, size = waves[band]
         last = speed if size >= SEEN else last
@@ -361,9 +395,13 @@ def one_stage_misfits(saved, case):
     return found, {key: np.sqrt(value) for key, value in squares.items()}
 
 
-def verdict(value, label):
-    fine, poor = CRITERIA[label]
+def judged(value, fine, poor):
+    """fine 以下なら「合う」，poor 以上なら「合わない」，その間は「区別は弱い」．"""
     return '合う' if value <= fine else '合わない' if value >= poor else '区別は弱い'
+
+
+def verdict(value, label):
+    return judged(value, *CRITERIA[label])
 
 
 def _write(path, rows):
@@ -449,9 +487,167 @@ def solve(cases=(*RANDOM, *data.CASES)):
     return rows, firsts
 
 
+# ---- 第 2 段階に，直達波の減衰の比を加える --------------------------------------------------
+
+def ratio_stage(case, speeds, fast, paths, omega, blast_share=1.0):
+    """直達波の減衰の比 P ÷ S を加えた第 2 段階（resampling.two_stage_rows で，比をモデルの包絡線と比べる場合と同じ計算）．
+
+    speeds と fast は，帯域ごとの S波と P波の速度（窓の位置と，比の計算に使う）．paths は第 1 段階の平均自由行程 (行, 帯域)．
+    戻り値は (測った比 (行, 帯域), {仮定した中身: 辞書})．行は paths と同じ（全部の配置の平均の波形，配置 1 つずつ）．
+    辞書の値は行ごとの配列で，
+      half, density, gap                    : 平均自由行程だけを使ったときの最もよく合う組と，そのときの差
+      ratio_gap                             : その組での，比の差（帯域についての最大）
+      joint_half, joint_density, joint_gap  : 平均自由行程と比の両方を使ったときの最もよく合う組と，そのときの差
+      model                                 : 両方を使って選んだ組での，モデルの比 (行, 帯域)
+    """
+    theory = np.array([[omega[k], speeds[band], fast[band], np.nan] for k, band in enumerate(data.BANDS)])
+    measured, modelled = resampling.window_ratios(case, theory, blast_share)
+    measured, rows = measured[:len(paths)], np.arange(len(paths))
+    tables, out = load_table(), {}
+    for short, name in resampling.ASSUMED.items():
+        by_path = resampling.gaps(resampling.on_grid(Cracks(tables[name]), omega, theory[:, 1]), paths)
+        by_ratio = resampling.gaps(modelled[short], measured)
+        i, j, gap = resampling.lowest(by_path)
+        p, q, joint = resampling.lowest(np.maximum(by_path, by_ratio))
+        out[short] = dict(half=two_stage.HALVES[i], density=two_stage.DENSITIES[j], gap=gap, ratio_gap=by_ratio[rows, i, j],
+                          joint_half=two_stage.HALVES[p], joint_density=two_stage.DENSITIES[q], joint_gap=joint,
+                          model=modelled[short][p, q])
+    return measured, out
+
+
+def window_paths(case, speeds, fast):
+    """直達波の窓の全エネルギーが距離とともに減る割合から求めた，見かけの平均自由行程．(S波, P波) で，それぞれ帯域ごと．
+
+    全部の配置の平均の波形での値．S波は断層型の震源，P波は爆発の震源で測る（resampling.window_ratios と同じ測り方）．
+    """
+    out = []
+    for source, speed in (('couple', speeds), ('explosion', fast)):
+        both = [two_stage.per_seed(case, band, source)[0] for band in data.BANDS]
+        out.append([float(resampling.decay_path(d['radii'], resampling.window_energy(d, d['energy'], speed[band])))
+                    for d, band in zip(both, data.BANDS)])
+    return out
+
+
+def joint_limits(reference):
+    """ratio の判定の基準 (合うとみなす上限, 合わないとみなす下限)．決め方は冒頭の説明のとおり．
+
+    reference は {クラックの合成波形: {仮定した中身: 全部の配置の平均の波形での，両方を使った差}}．
+    """
+    fine = max(reference[case][case] for case in WRONG)
+    poor = min(reference[case][name] for case, names in WRONG.items() for name in names)
+    return fine, poor
+
+
+def kind(name):
+    """中身の種類．空とガス入りは区別できないので，1 つにまとめる．"""
+    return 'liquid' if name == 'liquid' else 'dry or gas'
+
+
+def one_stage_choice(case):
+    """一段階の方法（爆発と断層型の両方）で残差が最も小さい中身．先頭が全部の配置の平均の波形，あとは配置 1 つずつ．
+
+    solve が書いた results/random_medium.csv から読む．
+    """
+    with open(SOLVED, newline='') as f:
+        mine = [row for row in csv.DictReader(f)
+                if (row['case'], row['method'], row['sources']) == (case, 'one_stage', 'explosion+couple')]
+    return [min(mine, key=lambda row: float(row[column]))['assumed']
+            for column in ('misfit', *(f'layout_{seed}' for seed in data.SEEDS))]
+
+
+def ratio(cases=(*data.CASES, *RANDOM)):
+    """第 2 段階に直達波の減衰の比を加えて，クラックの合成波形とランダム媒質を同じ手順で解く．
+
+    クラックの合成波形を先に解き，その値から判定の基準を求めてから，ランダム媒質を解く．結果は
+    results/random_medium_ratio.csv（中身の仮定ごとの差）と results/random_medium_ratio_measured.csv（測った比）に書く．
+    """
+    cases = (*data.CASES, *(case for case in cases if case not in data.CASES))      # 基準を決めるので，クラックを先にする
+    found, seen, limits = {}, [], None
+    for case in cases:
+        if limits is None and all(name in found for name in data.CASES):
+            limits = joint_limits({name: {short: float(r['joint_gap'][0]) for short, r in found[name][BLAST_SHARES[0]].items()}
+                                   for name in data.CASES})
+            print(f'判定の基準（クラックの合成波形から）：両方を使った差が {limits[0]:.3f} 以下で合う，{limits[1]:.3f} 以上で合わない')
+        waves = {source: mean_wave(case, source) for source in SOURCES}
+        speeds, fast = shear_speeds(waves['couple']), shear_speeds(waves['explosion'], UNIT.vp)
+        first, omega = stage_one(case, speeds)
+        paths = np.array([first[band][:, 0] for band in data.BANDS]).T
+        rough = [waves['explosion'][band][0] / waves['couple'][band][0] * waves['couple'][band][1] / waves['explosion'][band][1]
+                 for band in data.BANDS]
+        found[case] = {}
+        for share in BLAST_SHARES:
+            measured, found[case][share] = ratio_stage(case, speeds, fast, paths, omega, share)
+        print(f'=== {case}')
+        print('  窓に使った速度：S波 ' + ' '.join(f'{speeds[band]:.3f}' for band in data.BANDS)
+              + '，P波 ' + ' '.join(f'{fast[band]:.3f}' for band in data.BANDS))
+        print('  測った比（帯域の低い順）：' + ' '.join(f'{v:.2f}' for v in measured[0]) + '｜配置ごと '
+              + ' '.join(f'{low:.2f}–{high:.2f}' for low, high in zip(np.nanmin(measured[1:], 0), np.nanmax(measured[1:], 0)))
+              + '｜平均的な波の減衰の比（概算） ' + ' '.join(f'{v:.2f}' for v in rough))
+        inside = window_paths(case, speeds, fast)
+        plain = [[waves[source][band][1] for band in data.BANDS] for source in ('couple', 'explosion')]
+        print('  直達波の窓での見かけの平均自由行程：S波 ' + ' '.join(f'{v:.1f}' for v in inside[0])
+              + '，P波 ' + ' '.join(f'{v:.1f}' for v in inside[1]) + '（平均的な波の散乱の平均自由行程：S波 '
+              + ' '.join(f'{v:.1f}' for v in plain[0]) + '，P波 ' + ' '.join(f'{v:.1f}' for v in plain[1]) + '）')
+        labels = ['all', *(f'layout_{seed}' for seed in data.SEEDS)]
+        seen += [dict(case=case, row=label, **{band: float(v) for band, v in zip(data.BANDS, values)})
+                 for label, values in zip(labels, measured)]
+        seen += [dict(case=case, row=label, **{band: float(v) for band, v in zip(data.BANDS, values)})
+                 for label, values in (('mean_wave', rough), ('window_path_S', inside[0]), ('window_path_P', inside[1]),
+                                       ('mean_wave_path_S', plain[0]), ('mean_wave_path_P', plain[1]))]
+        for share in BLAST_SHARES:
+            print(f'  モデルの爆発の P波の割合 {share:g}：')
+            for short, r in found[case][share].items():
+                print(f"      仮定 {short:6s}：平均自由行程だけ 半長 {r['half'][0]:.2f} 密度 {r['density'][0]:.3f}"
+                      f"（差 {r['gap'][0]:.3f}，その組での比の差 {r['ratio_gap'][0]:.3f}）｜比も使う 半長 {r['joint_half'][0]:.2f} "
+                      f"密度 {r['joint_density'][0]:.3f} 差 {r['joint_gap'][0]:.3f}（モデルの比 "
+                      + ' '.join(f'{v:.2f}' for v in r['model'][0]) + '）｜配置ごとの差 '
+                      + ' '.join(f'{v:.2f}' for v in r['joint_gap'][1:]))
+    if limits is None:
+        limits = joint_limits({name: {short: float(r['joint_gap'][0]) for short, r in found[name][BLAST_SHARES[0]].items()}
+                               for name in data.CASES})
+        print(f'判定の基準（クラックの合成波形から）：両方を使った差が {limits[0]:.3f} 以下で合う，{limits[1]:.3f} 以上で合わない')
+    rows = []
+    print('--- まとめ（配置 6 通りの平均の波形．かっこの中は配置 1 つずつ）')
+    for case in cases:
+        single = one_stage_choice(case)
+        for share in BLAST_SHARES:
+            group = found[case][share]
+            joint = np.array([r['joint_gap'] for r in group.values()])                    # (中身, 行)
+            chosen = [list(group)[k] for k in joint.argmin(0)]
+            same = [kind(a) == kind(b) for a, b in zip(chosen, single)]
+            lowest = joint.min(0)
+            outcome = judged(lowest[0], *limits)
+            note = '' if share == BLAST_SHARES[0] else '（参考）'
+            print(f'  {case:11s} P波の割合 {share:g}{note}：差の最小値 {lowest[0]:.3f} → {outcome}（{lowest[1:].min():.2f}–{lowest[1:].max():.2f}）'
+                  f'｜選ばれた中身 {chosen[0]}，一段階では {single[0]} → {"同じ種類" if same[0] else "食い違う"}'
+                  f'（配置ごと：{" ".join(chosen[1:])}｜一段階 {" ".join(single[1:])}｜同じ種類 {sum(same[1:])}/{len(same) - 1}）')
+            for k, (short, r) in enumerate(group.items()):
+                rows.append(dict(case=case, p_share=share, assumed=short,
+                                 **{f'measured_{band}': float(v) for band, v in zip(data.BANDS, measured_of(seen, case))},
+                                 **{f'model_{band}': float(v) for band, v in zip(data.BANDS, r['model'][0])},
+                                 half=float(r['half'][0]), density=float(r['density'][0]), gap=float(r['gap'][0]),
+                                 ratio_gap=float(r['ratio_gap'][0]), joint_half=float(r['joint_half'][0]),
+                                 joint_density=float(r['joint_density'][0]), joint_gap=float(r['joint_gap'][0]),
+                                 each_low=float(r['joint_gap'][1:].min()), each_mean=float(r['joint_gap'][1:].mean()),
+                                 each_high=float(r['joint_gap'][1:].max()), chosen_all=int(chosen[0] == short),
+                                 chosen_layouts=sum(name == short for name in chosen[1:]),
+                                 one_stage_chosen=int(single[0] == short), fine=limits[0], poor=limits[1],
+                                 lowest=float(lowest[0]), verdict=outcome, same_kind=int(same[0]), same_kind_layouts=sum(same[1:]),
+                                 **{f'layout_{seed}': float(v) for seed, v in zip(data.SEEDS, r['joint_gap'][1:])}))
+    _write(RATIOS, rows)
+    _write(RATIOS.with_name('random_medium_ratio_measured.csv'), seen)
+    return rows, limits
+
+
+def measured_of(seen, case):
+    """seen の中の，全部の配置の平均の波形で測った比（帯域ごと）．"""
+    row = next(row for row in seen if row['case'] == case and row['row'] == 'all')
+    return [row[band] for band in data.BANDS]
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=('check', 'run', 'solve'))
+    parser.add_argument('command', choices=('check', 'run', 'solve', 'ratio'))
     parser.add_argument('--workers', type=int, default=3)
     args = parser.parse_args()
-    {'check': check, 'run': lambda: run(args.workers), 'solve': solve}[args.command]()
+    {'check': check, 'run': lambda: run(args.workers), 'solve': solve, 'ratio': ratio}[args.command]()

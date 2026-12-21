@@ -1,0 +1,14 @@
+kind,tolerance
+ratio,0.294289
+speed,0.013563
+rate_P,0.553326
+rate_S,0.295639
+upper_ratio,3.443096
+upper_ratio+speed,3.446223
+upper_all,3.451033
+wrong_dry_ratio,5.565990
+wrong_dry_ratio+speed,5.577336
+wrong_dry_all,5.631894
+wrong_liquid_ratio,3.443096
+wrong_liquid_ratio+speed,3.446223
+wrong_liquid_all,3.451033

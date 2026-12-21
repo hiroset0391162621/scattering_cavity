@@ -80,6 +80,10 @@ class Dry:
         zero = np.zeros((n_basis, n_basis))
         return zero, zero
 
+    def springs(self, rock, omega, a):
+        """面のずれに比例する応力の係数（開口，すべり．単位 μ/a）．円盤状のクラック（disc）で使う．"""
+        return 0.0, 0.0
+
 
 @dataclass(frozen=True)
 class KawaharaYamashita:
@@ -99,6 +103,10 @@ class KawaharaYamashita:
     def stiffness(self, rock, omega, a, n_basis):
         ks = rock.wavenumbers(omega)[1]
         return self._RIGID * gram(n_basis), -1j * ks * a * self.sigma * gram(n_basis)
+
+    def springs(self, rock, omega, a):
+        """すべりに働く粘性抵抗の係数（単位 μ/a）．開口は opens = False で止める．"""
+        return self._RIGID, -1j * rock.wavenumbers(omega)[1] * a * self.sigma
 
 
 @dataclass(frozen=True)
@@ -156,3 +164,10 @@ class FluidFilled:
         inertia = omega ** 2 * density
         response = inertia / h / (inertia / self.fluid.bulk_modulus - (i * np.pi / (2 * a)) ** 2)
         return unit * (g * response / np.where(i == 0, 2.0, 1.0)) @ g.T, shear
+
+    def springs(self, rock, omega, a):
+        """その場の圧縮（ばね則 K_f/h）とすべりへの抵抗の係数（単位 μ/a）．flow=False のときだけ使える．"""
+        if self.flow:
+            raise NotImplementedError('円盤状のクラックでは，クラックに沿う流れ（flow=True）は扱っていません')
+        h, unit = self.thickness(a), a / rock.shear_modulus(omega)
+        return self.fluid.bulk_modulus / h * unit, self._film(omega, h)[1] * unit

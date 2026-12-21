@@ -180,23 +180,32 @@ $$A(z)=1+\frac1W\sum_{z_j<z}F_j$$
 
 $\ln A(z)$ の傾きが $i(K-k)$ になる．実際には，側面から回り込む波を避けて中央部だけを使う．上下 2 方向の入射と，配置を変えた複数回の計算を平均し，再標本化（ブートストラップ）で誤差を見積もる．
 
-## 4. 前提
+## 4. 円盤状のクラック（`disc/`）
 
-- 2 次元で，クラックは平らで互いに交わらない．クラックが交わるほどつながった場所は扱えない．
-- 3 次元の円盤状のクラックとは，波長がクラックより長いときの散乱が違う．長波長と短波長の極限での比較は `validation/limits.py` と [`volcano_comparison.md`](volcano_comparison.md) の 3.4 節にある．
+3 次元の円盤状のクラックについて，1 節と 2 節にあたる計算（クラック 1 枚，平均的な波，多重散乱した波の広がり方，包絡線）を `crackscatter.disc` に置いた．関数の名前と手順は 2 次元と同じで，`Family` の `length` を直径，`density` を $\varepsilon_3=\sum a^3/\text{体積}$ と読む．式，確かめたこと，2 次元との違いは [`disc_cracks.md`](disc_cracks.md) にまとめた．
+
+- クラック 1 枚（`disc/single.py`）：ずれを，面内の波数へのフーリエ変換が $2\pi e^{ip\theta}j_l(s)/s$ になる関数で展開する．面内のずれが作る応力は，開口と波数に沿うすべりが 1 節の $\hat{\mathcal K}_n$，$\hat{\mathcal K}_t$ と同じ式で，波数に直交するすべりが $\mu\nu_s/2$ である．
+- 平均的な波（`disc/theory.py`）：クラックによる変形しやすさを $6\times6$ の行列で足す．既定は `'differential'`．
+- 広がり方と包絡線（`disc/transport.py`，`disc/radiative.py`）：向きについて平均した散乱断面積から輸送平均自由行程と拡散係数（3 次元）を求め，3 次元の放射伝達のモンテカルロ計算で包絡線を作る．
+- 向きはランダムに限り，クラックに沿う流れ（`flow=True`），並び方の効果，多数のクラックの直接計算は 3 次元にはない．
+
+## 5. 前提
+
+- 1–3 節は 2 次元で，クラックは平らで互いに交わらない．クラックが交わるほどつながった場所は扱えない．
+- 3 次元の円盤状のクラックとは，波長がクラックより長いときの散乱が違う．同じ数値の密度で比べると，輸送平均自由行程の下限は 3 次元の方が 1.4–1.9 倍長い（[`disc_cracks.md`](disc_cracks.md) の 5 節）．3 次元の理論は，公表された差分計算の速度と P 波の減衰で確かめたが，多数の円盤を置いた直接計算とは比べていない．
 - 地表や地形，母岩の層構造は含まない．
 - 隣り合うクラックの間で流体は行き来しない．
 - 波源は紙面に垂直な方向に無限に長い．点震源の波形とは，振幅の減り方や尾の引き方が違う．
 - 断面が丸い空洞や厚い空隙は扱わない．
 
-## 5. 文献
+## 6. 文献
 
 - Kawahara, J. & Yamashita, T. (1992) Pure Appl. Geophys., 139, 121–144. [doi:10.1007/BF00876828](https://doi.org/10.1007/BF00876828)
 - Kawahara, J. (1992) J. Phys. Earth, 40, 517–524. [J-STAGE](https://www.jstage.jst.go.jp/article/jpe1952/40/3/40_3_517/_article/-char/ja)
 - Kawahara, J. (1998) Proc. 4th SEGJ Int. Symp., 161–167（未入手．河原 2001 の紹介による）
 - 河原純 (2001) 地震 2, 54, 91–108. [J-STAGE](https://www.jstage.jst.go.jp/article/zisin1948/54/1/54_1_91/_article/-char/ja)
 - Suzuki, Y. et al. (2013) Earth Planets Space, 65, 1425–1439. [doi:10.5047/eps.2013.06.008](https://doi.org/10.5047/eps.2013.06.008)
-- Saenger, E. H., Krüger, O. S. & Shapiro, S. A. (2002) Annual WIT report, 178 ff. [PDF](https://www.wit.uni-hamburg.de/import/documents/reports/2002/wit2002-saenger-1.pdf)（2004 年に Geophys. Prosp., 52, 183–195 として出版）
+- Saenger, E. H., Krüger, O. S. & Shapiro, S. A. (2002) Annual WIT report, 178 ff. [PDF](https://www.wit.uni-hamburg.de/import/documents/reports/2002/wit2002-saenger-1.pdf)（2004 年に Geophys. Prosp., 52, 183–195 として出版．2004 年の論文の 3 次元の差分計算との比較は [`disc_cracks.md`](disc_cracks.md) の 4 節）
 - Kachanov, M. (1992) Appl. Mech. Rev., 45, 304–335（未入手．河原 2001 の紹介による）
 - Dahm, T. & Becker, Th. (1998) Pure Appl. Geophys., 151, 1–16（未入手．河原 2001 の紹介による）
 - Kjartansson, E. (1979) J. Geophys. Res., 84, 4737–4748（未入手．吸収のある母岩の式に使用）

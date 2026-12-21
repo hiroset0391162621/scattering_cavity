@@ -1,0 +1,5 @@
+case,stage,half,gap,stiffness,density,edge
+exponential,all,3.000000,1.993464,dry,0.165000,
+exponential,all,3.600000,1.987149,dry,0.198000,
+gaussian,all,3.000000,2.002022,1,0.225000,
+gaussian,all,3.600000,2.010305,dry,0.234000,

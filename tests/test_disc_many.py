@@ -67,7 +67,7 @@ class ManyDiscsTest(unittest.TestCase):
         """震源からの波の応力がクラックの面でした仕事が，遠くの球面を出ていく散乱波のエネルギーに等しい．
 
         クラックどうしの相互作用が正しくないと，クラックごとの散乱波の干渉の分だけ合わなくなる（遠い組の相互作用を
-        落とすと 1〜3% ずれる）．近い組と遠い組の両方を含む 5 枚で確かめる．あわせて，震源と観測点を入れ替えても同じ値に
+        落とすと，最大で 3% ずれる）．近い組と遠い組の両方を含む 5 枚で確かめる．あわせて，震源と観測点を入れ替えても同じ値に
         なることを見る．
         """
         nodes, weights = np.polynomial.legendre.leggauss(28)
@@ -126,6 +126,10 @@ class ManyDiscsTest(unittest.TestCase):
             change.append(np.abs(found - alone).max() / np.abs(alone).max())
         self.assertLess(change[0], 0.02)
         self.assertLess(change[1], change[0] / 4)
+        # 積分点の指定を空にすると，相互作用を入れない
+        apart = dm.Coupled(CENTRES, NORMALS, kp, ks, levels=())
+        self.assertFalse(apart.coupling.any())
+        self.assertTrue(dm.Coupled(CENTRES, NORMALS, kp, ks).coupling.any())
 
 
 if __name__ == '__main__':

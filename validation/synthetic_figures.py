@@ -18,6 +18,11 @@ results/one_stage_table.npz）である．多数クラックの直接計算は�
 クラックのない媒質の図（random_*）は，validation.random_medium の結果（results/envelopes の exponential_*.npz と
 gaussian_*.npz，results/random_medium*.csv）を読む．random_stiffness だけは，validation.stiffness の結果
 （results/stiffness_*.csv）を読む．
+5 つの媒質（クラックの群 3 通りと，ランダム媒質 2 通り）を並べて比べる図（compare_concept，compare_model，compare_fillings，
+compare_media）は，validation.envelope_compare の table が書く results/envelope_compare_*.csv を読む（先に table を実行して
+おく）．3 次元のクラック群の図（validation.disc_figures の cluster_*）と同じ並べ方にしてある．
+震源の種類（爆発，力，断層型）による違いの図（compare_sources）は，validation.envelope_compare の sources が書く
+results/envelope_compare_source_*.csv を読む（先に sources を実行しておく）．
 """
 import argparse
 import csv
@@ -1299,13 +1304,589 @@ def random_lengths(pdf=False):
     c.save('random_lengths', pdf)
 
 
+# ---- 5 つの媒質を並べて比べる図（クラックの群 3 通りと，ランダム媒質 2 通り） ----------------
+# 3 次元のクラック群の図（validation.disc_figures の cluster_concept，cluster_model，cluster_fillings，cluster_media）と同じ並べ方，
+# 同じ色で描く．材料は，validation.envelope_compare の table が書く results/envelope_compare_*.csv である
+
+# 媒質ごとの色．線の色，太い淡い線の色，濃淡（4 段．帯域を分けるときは，低い帯域ほど淡い）
+MEDIA_COLOUR = {**COLOUR, 'exponential': RANDOM_SHADES['exponential'][1], 'gaussian': RANDOM_SHADES['gaussian'][1]}
+MEDIA_PALE = {'dry': '#a9cbf3', 'gas': '#9fe3d3', 'liquid': '#f9bd9c'}
+MEDIA_SHADES = {'dry': SHADES['dry'], 'gas': ('#00493d', '#008a71', '#2fbfa3', '#8fe0cf'), 'liquid': SHADES['liquid'],
+                **RANDOM_SHADES}
+MEDIA_NAMES = {'none': 'no cracks', 'dry': 'dry cracks', 'gas': 'gas-filled cracks', 'liquid': 'liquid-filled cracks',
+               'exponential': 'exponential-type medium', 'gaussian': 'Gaussian-type medium'}
+MEDIA_SHORT = {'none': 'no scatterers', 'dry': 'dry', 'gas': 'gas-filled', 'liquid': 'liquid-filled',
+               'exponential': 'exponential', 'gaussian': 'Gaussian'}
+# 図に示す波形：(列の名前, 見出し, 振幅に掛ける倍率)．A は P波が強く出る方位の観測点，B は S波が強く出る方位の観測点
+COMPARE_TRACES = (('B_transverse', 'B transverse', 1), ('A_radial', 'A radial', 2), ('B_radial', 'B radial', 2),
+                  ('A_transverse', 'A transverse', 2))
+COMPARE_SWING = 0.38                # 波形の振幅 1（散乱体のない場合の包絡線の最大値の平方根）を，波形の間隔の何倍に描くか
+COMPARE_FLOOR = 1e-2                # 包絡線の縦軸の下端
+COMPARE_NOTE = ('A: a receiver in a direction of strong P radiation from the source.  B: one in a direction of strong S radiation.',
+                'Without scatterers, A radial is the P pulse and B transverse the S pulse; B radial and A transverse are about 1/6 of them.')
+
+
+def columns(name):
+    """results/ の CSV を，列ごとの数値の配列にして返す．空欄は nan にする．"""
+    found = read(name)
+    return {key: np.array([float(r[key]) if r[key] else np.nan for r in found]) for key in found[0]}
+
+
+def shown_receivers():
+    """波形の図に使う観測点の {名前: 方位（度）}．validation.envelope_compare の table が書いた表から読む．"""
+    return {r['receiver']: float(r['azimuth']) for r in read('envelope_compare_receivers.csv')}
+
+
+def curve(fig, view, x, y, pen, floor=None):
+    """線を描く．値のないところ（nan）は除き，floor を与えたときは，それより小さい値を floor にそろえる．"""
+    have = np.isfinite(y)
+    fig.plot(x=x[have], y=y[have] if floor is None else np.maximum(y[have], floor), pen=pen, **view)
+
+
+def _smooth(values, width):
+    """幅 width 点の移動平均．"""
+    return np.convolve(values, np.ones(width) / width, mode='same')
+
+
+def compare_concept(pdf=False, seed=1):
+    """5 つの媒質を並べて比べる計算の考え方．3 次元の図（validation.disc_figures の cluster_concept）と同じ並べ方．
+
+    (a) 問題：円の中心の震源から出た波が，クラックの多い領域の中の観測点に届く，(b) クラックの中身 3 通り，
+    (c) 2 つの計算方法（クラックの群は境界積分法，ランダム媒質は差分法），(d) 比較に使うランダム媒質，(e) 記録から読む量．
+    (a) から (c) のクラックは模式的なもので，計算に使った配置ではない．(d) は計算に使った媒質，(e) は計算した包絡線である．
+    """
+    import pygmt
+    import xarray
+    from validation import envelope_compare as ec
+    from validation import finite_difference as fd
+    from validation import random_medium as rm
+    rng = np.random.default_rng(11)
+    c = Canvas(17.0, 15.4)
+    fig = c.fig
+    turn = np.linspace(0, 2 * np.pi, 361)
+    dark, box = '#2f3b4a', 3.4
+    # (a) 問題．観測点の円の半径は領域の半径に合わせた縮尺で描く．クラックは模式的で，実際より長く，少ない
+    page = c.page()
+    centre, radius, half = np.array([2.95, 12.15]), 2.5, 0.17
+    unit = radius / data.RADIUS                                         # 長さ a が紙の上で何 cm か
+    spots = []
+    while len(spots) < 62:
+        spot = centre + rng.uniform(-radius, radius, 2)
+        if (0.3 < np.hypot(*(spot - centre)) < radius - 0.1 and all(np.hypot(*(spot - other)) > 0.44 for other in spots)):
+            spots.append(spot)
+    spots = np.array(spots)
+    tilt = rng.uniform(0, np.pi, len(spots))
+    reach = half * np.column_stack([np.cos(tilt), np.sin(tilt)])
+    blank = np.full(len(spots), np.nan)
+    fig.plot(x=centre[0] + radius * np.cos(turn), y=centre[1] + radius * np.sin(turn), fill=PAPER, pen=f'0.5p,{GREY},3_2:0',
+             **page)
+    fig.plot(x=np.column_stack([spots[:, 0] - reach[:, 0], spots[:, 0] + reach[:, 0], blank]).ravel(),
+             y=np.column_stack([spots[:, 1] - reach[:, 1], spots[:, 1] + reach[:, 1], blank]).ravel(), pen=f'0.9p,{dark}', **page)
+    for distance in data.RINGS:
+        fig.plot(x=centre[0] + unit * distance * np.cos(turn), y=centre[1] + unit * distance * np.sin(turn),
+                 pen=f'0.5p,{GREY},1_1.5:0', **page)
+    outer = unit * max(data.RINGS)
+    angles = np.radians(np.arange(12) * 30.0 + 8.0)
+    stations = centre + outer * np.column_stack([np.cos(angles), np.sin(angles)])
+
+    def near(x, y):
+        return spots[np.argmin(np.hypot(*(spots - centre - [x, y]).T))]
+
+    def clearance(station):
+        """震源から観測点への線分と，クラックの中心との距離の最小値．"""
+        way = station - centre
+        share = np.clip((spots - centre) @ way / (way @ way), 0, 1)
+        return np.hypot(*(spots - centre - share[:, None] * way).T).min()
+
+    clear = stations[np.argmax([clearance(station) for station in stations])]      # 直達波は，クラックを通らない向きに描く
+    fig.plot(x=[centre[0], clear[0]], y=[centre[1], clear[1]], pen=f'0.9p,{INK},3_2:0', **page)
+    away = centre - (clear - centre)                                                # 散乱された波は，反対側の観測点に届く
+    last = stations[np.argmin(np.hypot(*(stations - away).T))]
+    side = np.array([-(last - centre)[1], (last - centre)[0]]) / outer             # 経路に直交する向き
+    path = np.array([centre, near(*(1.15 * side)), near(*(0.75 * (last - centre) + 1.75 * side)),
+                     near(*(1.45 * (last - centre) + 0.55 * side)), last])
+    fig.plot(x=path[:, 0], y=path[:, 1], pen=f'0.9p,{ACCENT}', **page)
+    fig.plot(x=stations[:, 0], y=stations[:, 1], style='i0.2c', fill=INK, pen='0.3p,white', **page)
+    fig.plot(x=[centre[0]], y=[centre[1]], style='a0.38c', fill=ACCENT, pen=f'0.4p,{INK}', **page)
+    c.write(0.3, 15.05, '(a) Waves in a region full of cracks (2-D)', 8.5)
+    c.key(0.3, 9.25, 'source', style='a0.32c', fill=ACCENT, pen=f'0.4p,{INK}', length=0.3, size=7.5)
+    c.key(1.75, 9.25, 'receivers', style='i0.2c', fill=INK, length=0.3, size=7.5)
+    c.key(3.6, 9.25, 'circles of receivers (r = 6, 12, 18, 24 a)', pen=f'0.5p,{GREY},1_1.5:0', length=0.55, size=7.5)
+    c.key(0.3, 8.85, 'direct wave', pen=f'0.9p,{INK},3_2:0', length=0.55, size=7.5)
+    c.key(2.6, 8.85, 'wave scattered several times', pen=f'0.9p,{ACCENT}', length=0.55, size=7.5)
+    c.write(5.55, 11.0, 'cracks fill', 7.5)
+    c.write(5.55, 10.65, 'the circle', 7.5)
+    c.write(5.55, 10.3, f'r = {data.RADIUS:g} a', 7.5)
+    # (b) 中身 3 通り．クラックを横から見て，2 つの面のずれ（開口と，面に沿うずれ）を矢印で描く
+    c.write(7.4, 15.05, '(b) Three fillings: what the two faces of a crack may do', 8.5)
+    inside = {'dry': 'white', 'gas': '#d6f2ec', 'liquid': '#fbdcc9'}
+    words = {'dry': ('dry (empty)', 'opening: free;  slip: free'),
+             'gas': ('gas-filled', 'opening: resisted by a spring;  slip: free'),
+             'liquid': ('liquid-filled', 'opening: none;  slip: free')}
+    long, gap, far, aside = 2.7, 0.56, 0.36, 0.6
+    edge = 0.5 * gap * np.sqrt(1 - (aside / (long / 2)) ** 2)              # 中心から aside だけ離れたところの，面の高さ
+    for row, kind in enumerate(ec.CRACKED):
+        mid = np.array([8.95, 13.85 - 1.55 * row])
+        fig.plot(data=[[*mid, 0.0, long, gap]], style='e', fill=inside[kind], pen=f'0.9p,{INK}', **c.page())
+        if kind != 'liquid':
+            for sign in (1, -1):
+                base = mid + [-aside, sign * (edge + 0.05)]
+                fig.plot(data=[[*base, base[0], base[1] + sign * far]], style='v0.16c+e+h0.3+s', pen=f'0.9p,{INK}',
+                         fill=INK, **c.page())
+        if kind == 'gas':
+            zigzag = 0.07 * np.array([0, 1, -1, 1, -1, 1, -1, 1, 0])
+            fig.plot(x=mid[0] - aside + zigzag, y=mid[1] + np.linspace(-edge, edge, len(zigzag)),
+                     pen=f"0.8p,{MEDIA_SHADES['gas'][1]}", **c.page())
+        for sign in (1, -1):
+            base = mid + [aside - sign * 0.3, sign * (edge + 0.13)]
+            fig.plot(data=[[*base, base[0] + sign * 0.6, base[1]]], style='v0.16c+e+h0.3+s', pen=f'0.9p,{INK}', fill=INK,
+                     **c.page())
+        c.write(10.75, mid[1] + 0.2, words[kind][0], 8, bold=True)
+        c.write(10.75, mid[1] - 0.2, words[kind][1], 7.5)
+    # (c) 2 つの計算方法．クラックの群は面の上の未知数で，ランダム媒質は格子で解く
+    c.write(0.3, 8.25, '(c) Two methods, one for each kind of medium', 8.5)
+    cracks = ((-0.5, 0.5, 35.0), (0.45, 0.55, -40.0), (-0.6, -0.35, 95.0), (0.2, -0.6, 10.0), (0.66, -0.08, 70.0))
+    ends = np.array([[[x - 0.3 * np.cos(np.radians(t)), y - 0.3 * np.sin(np.radians(t))],
+                      [x + 0.3 * np.cos(np.radians(t)), y + 0.3 * np.sin(np.radians(t))]] for x, y, t in cracks])
+    c.move(0.3, 4.55)
+    view = dict(region=[-1, 1, -1, 1], projection=f'X{box}c')
+    fig.plot(x=[-1, 1, 1, -1, -1], y=[-1, -1, 1, 1, -1], fill='white', pen=f'0.5p,{GREY}', **view)
+    mids = ends.mean(axis=1)
+    for i in range(len(mids)):
+        for j in range(i):
+            fig.plot(x=mids[[i, j], 0], y=mids[[i, j], 1], pen='0.4p,#b5b5b5', **view)
+    for first, second in ends:
+        fig.plot(x=[first[0], second[0]], y=[first[1], second[1]], pen=f'2p,{dark}', **view)
+        dots = first + np.linspace(0.1, 0.9, 5)[:, None] * (second - first)
+        fig.plot(x=dots[:, 0], y=dots[:, 1], style='c0.09c', fill='white', pen=f'0.4p,{dark}', **view)
+    fig.plot(x=[0], y=[0], style='a0.34c', fill=ACCENT, pen=f'0.4p,{INK}', **view)
+    palette = str(Path(SCRATCH.name) / 'compare_concept.cpt')
+    limit = rm.CLIP * rm.MEDIA['exponential']['strength']
+    pygmt.makecpt(cmap=f'{SLOW},{EVEN},{FAST}', series=[-limit, limit], continuous=True, background='o', output=palette)
+    n, origin, _ = rm.grid()
+    x, z = fd.node_positions(n, rm.SPACING, origin, 'vx')
+    field = rm.fluctuation('exponential', seed, 'vx')
+    count, layer = 17, 2                                                   # 格子の箱の数と，吸収境界の厚さ（模式的）
+    c.move(8.75, 4.55)
+    view = dict(region=[0, count, 0, count], projection=f'X{box}c')
+    fig.plot(x=[0, count, count, 0], y=[0, 0, count, count], fill=PAPER, **view)
+    inner = count - 2 * layer
+    first = np.searchsorted(x, 3.0)                                        # 震源から少し離れた，ゆらぎのある場所を切り出す
+    step = 4                                                               # 箱 1 つが 0.4 a にあたる
+    cells = field[first:first + inner * step:step, first:first + inner * step:step]
+    spot_x, spot_z = np.meshgrid(np.arange(inner) + layer + 0.5, np.arange(inner) + layer + 0.5, indexing='ij')
+    fig.plot(x=spot_x.ravel(), y=spot_z.ravel(), style=f's{box / count:.4f}c', fill=cells.ravel(), cmap=palette, **view)
+    for k in range(count + 1):
+        fig.plot(x=[k, k], y=[0, count], pen='0.25p,#c4c4c4', **view)
+        fig.plot(x=[0, count], y=[k, k], pen='0.25p,#c4c4c4', **view)
+    fig.plot(x=[0, count, count, 0, 0], y=[0, 0, count, count, 0], pen=f'0.5p,{GREY}', **view)
+    notes = ((3.95, 'Boundary integral method', ('used for the cracks', 'unknowns: offsets of the faces',
+                                                 'every crack acts on all others', 'one linear system per frequency')),
+             (12.4, 'Finite differences', ('used for the random media', 'the whole area on a grid',
+                                           'stepping in time', 'this 2-D code cannot hold cracks')))
+    for left, head, lines in notes:
+        c.write(left, 7.5, head, 8, bold=True)
+        for k, text in enumerate(lines):
+            c.write(left, 7.0 - 0.42 * k, text, 7.5)
+    c.write(8.75 + box / 2, 4.55 + 0.5 * layer * box / count, 'absorbing layer', 6.5, 'CM', colour='#555555')
+    # (d) 比較に使うランダム媒質（計算に使った指数関数型の媒質，配置 seed）
+    c.write(0.3, 3.95, '(d) For comparison: a random medium without cracks', 8.5)
+    px, pz, _ = rm.stations(seed)
+    c.move(0.3, 0.3)
+    view = dict(region=[-44, 44, -44, 44], projection=f'X{box}c')
+    fig.grdimage(grid=xarray.DataArray(field.T, coords={'y': z, 'x': x}, dims=('y', 'x')), cmap=palette, **view)
+    fig.plot(x=data.RADIUS * np.cos(turn), y=data.RADIUS * np.sin(turn), pen=f'0.5p,{INK},3_2:0', **view)
+    fig.plot(x=px, y=pz, style='c0.03c', fill=INK, **view)
+    fig.plot(x=[0], y=[0], style='a0.3c', fill='white', pen=f'0.5p,{INK}', **view)
+    fig.plot(x=[-44, 44, 44, -44, -44], y=[-44, -44, 44, 44, -44], pen=f'0.5p,{GREY}', **view)
+    for k, text in enumerate(('no cracks', 'wave speeds and density fluctuate', '(red: slow, blue: fast)',
+                              'correlation distance: a', 'exponential or Gaussian type',
+                              'same source, receivers and bands')):
+        c.write(3.95, 3.35 - 0.42 * k, text, 7.5)
+    # (e) 記録から読む量．計算した包絡線（空のクラックの群，全帯域，距離 12）に，表で使う時間の範囲を重ねる
+    c.write(8.75, 3.95, '(e) What is read from the records', 8.5)
+    cover = columns('envelope_compare_envelope.csv')
+    when = cover['time']
+    top = when[np.nanargmax(cover['none_all'])]
+    c.move(9.95, 1.05)
+    low, high = COMPARE_FLOOR, 30.0
+    view = dict(region=[0, ec.SHOWN, low, high], projection='X6.75c/2.6cl')
+    for start, end in ((top + ec.EARLY[0], top + ec.EARLY[1]), ec.CODA):
+        fig.plot(x=[start, end, end, start], y=[low, low, high, high], fill=PAPER, **view)
+    curve(fig, view, when, cover['none_all'], f'0.7p,{GREY}', low / 100)
+    curve(fig, view, when, cover['dry_all'], f"1.3p,{COLOUR['dry']}", low / 100)
+    with pygmt.config(FONT_LABEL=f'7.5p,{FONT},black'):                 # 縦軸の見出しを，パネルの高さに収める
+        fig.basemap(frame=['WSrt', 'xa10f5+lTime (a / S-wave speed)', 'ya1p+lMean-square velocity'], **view)
+    small = f'6.5p,{FONT},{INK}'
+    fig.plot(x=[7.2, 11.5], y=[3.4, 0.42], pen=f'0.4p,{INK}', **view)
+    for px_, py_, text, justify in ((0.8, 13.0, 'peak: height', 'LM'), (0.8, 4.6, 'and delay', 'LM'),
+                                    (top + np.mean(ec.EARLY), 13.0, 'just after', 'CM'),
+                                    (top + np.mean(ec.EARLY), 4.6, 'direct wave', 'CM'),
+                                    (np.mean(ec.CODA), 13.0, 'coda:', 'CM'), (np.mean(ec.CODA), 4.6, 'level and decay time', 'CM'),
+                                    (15.0, 1.7e-2, 'no cracks', 'LM'), (25.5, 0.42, 'with cracks (dry)', 'LM')):
+        fig.text(x=px_, y=py_, text=text, font=small, justify=justify, no_clip=True, **view)
+    c.save('compare_concept', pdf)
+
+
+def compare_model(pdf=False, seed=1, zoom=14.0):
+    """クラックの群とランダム媒質の計算で仮定した構造．3 次元の図（validation.disc_figures の cluster_model）と同じ並べ方．
+
+    (a) クラックの並びの全体（配置 seed），(b) 震源のまわりの拡大，(c, d) ランダム媒質（指数関数型，ガウス型）の同じ範囲．
+    """
+    import pygmt
+    import xarray
+    from validation import envelope_compare as ec
+    from validation import finite_difference as fd
+    from validation import random_medium as rm
+    d = np.load(data.FOLDER / f'dry_{seed}.npz')                        # クラックの位置と向きは，3 通りの中身で同じ
+    reach_x, reach_z = d['crack_half_length'] * np.cos(d['crack_angle']), d['crack_half_length'] * np.sin(d['crack_angle'])
+    blank = np.full(len(reach_x), np.nan)                              # 線の切れ目
+    line_x = np.column_stack([d['crack_x'] - reach_x, d['crack_x'] + reach_x, blank]).ravel()
+    line_z = np.column_stack([d['crack_z'] - reach_z, d['crack_z'] + reach_z, blank]).ravel()
+    placed = d['ring'] >= 0
+    px, pz, ring = d['x'][placed], d['z'][placed], d['ring'][placed]
+    qx, qz, qring = rm.stations(seed)
+    on = np.where(ring == ec.RING)[0]
+    marks = {}
+    for name, azimuth in shown_receivers().items():
+        p = on[np.argmin(np.abs(np.angle(np.exp(1j * (np.arctan2(pz[on], px[on]) - np.radians(azimuth))))))]
+        marks[name] = (px[p], pz[p])
+    turn = np.linspace(0, 2 * np.pi, 361)
+    size, left, right, low = 6.6, 1.3, 9.4, 2.7
+    high = low + size + 2.45
+    c = Canvas(17.0, high + size + 0.6)
+    fig = c.fig
+    dark = '#2f3b4a'
+
+    def labelled(view, outline):
+        """観測点 A，B に印と名前を付ける．"""
+        for name, (x, z) in marks.items():
+            away = np.array([x, z]) / np.hypot(x, z)
+            fig.plot(x=[x], y=[z], style='i0.27c', fill=ACCENT, pen=outline, **view)
+            fig.text(x=x, y=z, text=name, font=f'8p,{FONT}-Bold,{INK}', justify='CM', fill='white@15',
+                     offset='{:.2f}c/{:.2f}c'.format(*(0.36 * away)), clearance='0.03c/0.03c', **view)
+
+    # (a) 全体
+    edge = data.RADIUS + 4.0
+    c.move(left, high)
+    view = dict(region=[-edge, edge, -edge, edge], projection=f'X{size}c')
+    fig.basemap(frame=['WSrt', 'xa20f10+lx / a', 'ya20f10+lz / a'], **view)
+    fig.plot(x=data.RADIUS * np.cos(turn), y=data.RADIUS * np.sin(turn), pen=f'0.5p,{GREY},3_2:0', **view)
+    fig.plot(x=line_x, y=line_z, pen=f'0.4p,{dark}', **view)
+    fig.plot(x=px, y=pz, style='c0.045c', fill=INK, **view)
+    fig.plot(x=[-zoom, zoom, zoom, -zoom, -zoom], y=[-zoom, -zoom, zoom, zoom, -zoom], pen=f'0.6p,{INK},3_2:0', **view)
+    fig.plot(x=[0], y=[0], style='a0.3c', fill=ACCENT, pen=f'0.4p,{INK}', **view)
+    heading(fig, f'(a) {len(reach_x)} cracks of length 2 a within r = {data.RADIUS:g} a (layout {seed})')
+    # (b) 震源のまわり
+    c.move(right, high)
+    view = dict(region=[-zoom, zoom, -zoom, zoom], projection=f'X{size}c')
+    fig.basemap(frame=['WSrt', 'xa4f1+lx / a', 'ya4f1+lz / a'], **view)
+    for radius in list(data.RINGS)[:2]:
+        fig.plot(x=radius * np.cos(turn), y=radius * np.sin(turn), pen=f'0.5p,{GREY},1_1.5:0', **view)
+    fig.plot(x=line_x, y=line_z, pen=f'1.1p,{dark}', **view)
+    fig.plot(x=px[ring < 2], y=pz[ring < 2], style='i0.17c', fill=INK, pen='0.3p,white', **view)
+    labelled(view, f'0.4p,{INK}')
+    fig.plot(x=[0], y=[0], style='a0.38c', fill=ACCENT, pen=f'0.4p,{INK}', **view)
+    heading(fig, '(b) Around the source')
+    # (c, d) ランダム媒質
+    palette = str(Path(SCRATCH.name) / 'compare_fluctuation.cpt')
+    limit = rm.CLIP * max(rm.MEDIA[name]['strength'] for name in rm.RANDOM)
+    pygmt.makecpt(cmap=f'{SLOW},{EVEN},{FAST}', series=[-limit, limit], continuous=True, background='o', output=palette)
+    n, origin, _ = rm.grid()
+    x, z = fd.node_positions(n, rm.SPACING, origin, 'vx')
+    keep_x, keep_z = np.abs(x) <= zoom + 0.5, np.abs(z) <= zoom + 0.5
+    deviation = {}
+    for k, name in enumerate(rm.RANDOM):
+        field = rm.fluctuation(name, seed, 'vx')
+        deviation[name] = float(np.load(data.FOLDER / f'{name}_{seed}.npz')['deviation'])      # ゆらぎの標準偏差（測った値）
+        c.move((left, right)[k], low)
+        fig.grdimage(grid=xarray.DataArray(field[np.ix_(keep_x, keep_z)].T, coords={'y': z[keep_z], 'x': x[keep_x]},
+                                           dims=('y', 'x')), cmap=palette, **view)
+        for radius in list(data.RINGS)[:2]:
+            fig.plot(x=radius * np.cos(turn), y=radius * np.sin(turn), pen=f'0.5p,{GREY},1_1.5:0', **view)
+        fig.plot(x=qx[qring < 2], y=qz[qring < 2], style='i0.17c', fill=INK, pen='0.3p,white', **view)
+        labelled(view, '0.4p,white')
+        fig.plot(x=[0], y=[0], style='a0.38c', fill='white', pen=f'0.5p,{INK}', **view)
+        fig.basemap(frame=['WSrt', 'xa4f1+lx / a', 'ya4f1+lz / a'], **view)
+        heading(fig, f'({"cd"[k]}) {RANDOM_NAMES[name].capitalize()}, same area')
+    # 凡例と色の目盛り
+    row = high - 1.25
+    c.key(left, row, 'source', style='a0.32c', fill=ACCENT, pen=f'0.4p,{INK}', length=0.3, size=7.5)
+    c.key(left + 1.55, row, f"receivers (r = {', '.join(f'{r:g}' for r in data.RINGS)} a)", style='i0.17c', fill=INK,
+          length=0.3, size=7.5)
+    c.key(left, row - 0.4, f'edge of the region holding the cracks (r = {data.RADIUS:g} a)', pen=f'0.5p,{GREY},3_2:0',
+          length=0.6, size=7.5)
+    c.key(right, row, 'area shown in (b) to (d)', pen=f'0.6p,{INK},3_2:0', length=0.6, size=7.5)
+    c.key(right + 4.0, row, 'circles r = 6 a and 12 a', pen=f'0.5p,{GREY},1_1.5:0', length=0.6, size=7.5)
+    c.key(right, row - 0.4, 'A, B: receivers whose waveforms are shown', style='i0.27c', fill=ACCENT, pen=f'0.4p,{INK}',
+          length=0.3, size=7.5)
+    c.move(left, 1.05)
+    bar = np.linspace(-limit, limit, 241)
+    strip = xarray.DataArray(np.tile(bar, (2, 1)), coords={'y': [0.0, 1.0], 'x': bar}, dims=('y', 'x'))
+    view = dict(region=[-limit, limit, 0, 1], projection=f'X{size}c/0.24c')
+    fig.grdimage(grid=strip, cmap=palette, **view)
+    fig.basemap(frame=['wSne', 'xa0.2f0.1+lFluctuation of the P and S speeds, ln(V / V@-0@-)'], **view)
+    first, second = (100 * deviation[name] for name in rm.RANDOM)
+    notes = ('Random media: correlation distance 1 a;',
+             f'r.m.s. fluctuation {first:.0f} % in (c), {second:.0f} % in (d);',
+             f'density varies as V@+{rm.BIRCH:g}@+; no fluctuation beyond r = {rm.EDGE[1]:g} a',
+             f'or within {rm.CLEAR[0]:g} a of the source.',
+             f'Grid spacing of the finite differences: {rm.SPACING:g} a.')
+    for k, text in enumerate(notes):
+        c.write(right, 1.72 - 0.36 * k, text, 7.5)
+    c.save('compare_model', pdf)
+
+
+def compare_fillings(pdf=False):
+    """クラックの群の波形と包絡線を，中身（空，ガス，液体）ごとに並べる．3 次元の図（validation.disc_figures の cluster_fillings）と
+    同じ並べ方．
+
+    上段：2 つの観測点の波形（配置 1）．中段：円周上の観測点について平均した包絡線（配置 6 通りの平均と，配置 1）．
+    下段：配置ごとの包絡線 ÷ 配置 6 通りの平均．2 次元ではクラックの群を差分法で計算していないので，3 次元の図にある差分法の線は
+    ない．かわりに，配置によるばらつきを示す．
+    """
+    from validation import envelope_compare as ec
+    wave, cover = columns('envelope_compare_waveform.csv'), columns('envelope_compare_envelope.csv')
+    time, when = wave['time'], cover['time']
+    left, width, gap = 2.35, 4.45, 0.45
+    tall, mid, low = 6.4, 3.5, 3.0
+    base = 3.45
+    rows = (base + low + 0.55 + mid + 0.55, base + low + 0.55, base)
+    c = Canvas(17.0, rows[0] + tall + 0.65)
+    fig = c.fig
+    window = int(round(2.0 / ec.SHOWN_STEP)) | 1
+    for column, kind in enumerate(ec.CRACKED):
+        x0 = left + column * (width + gap)
+        # 波形
+        c.move(x0, rows[0])
+        view = dict(region=[0, ec.SHOWN, -0.6, len(COMPARE_TRACES) - 0.4], projection=f'X{width}c/{tall}c')
+        fig.basemap(frame=['wsrt', 'xa10f5'], **view)
+        heading(fig, f'({"abc"[column]}) {MEDIA_NAMES[kind].capitalize()}')
+        for row, (name, label, gain) in enumerate(COMPARE_TRACES):
+            level = len(COMPARE_TRACES) - 1 - row
+            fig.plot(x=time, y=level + gain * COMPARE_SWING * wave[f'none_{name}'], pen=f'0.7p,{GREY}', **view)
+            fig.plot(x=time, y=level + gain * COMPARE_SWING * wave[f'{kind}_{name}'], pen=f'0.6p,{MEDIA_COLOUR[kind]}', **view)
+        # 包絡線
+        c.move(x0, rows[1])
+        view = dict(region=[0, ec.SHOWN, COMPARE_FLOOR, 3], projection=f'X{width}c/{mid}cl')
+        fig.basemap(frame=['Wsrt' if column == 0 else 'wsrt', 'xa10f5',
+                           'ya1p' + ('+lMean-square velocity' if column == 0 else '')], **view)
+        curve(fig, view, when, cover['none_all'], f'0.7p,{GREY}', COMPARE_FLOOR / 100)
+        curve(fig, view, when, cover[f'{kind}_all'], f'2.2p,{MEDIA_PALE[kind]}', COMPARE_FLOOR / 100)
+        curve(fig, view, when, cover[f'{kind}_all_{ec.SEED}'], f'0.5p,{INK}', COMPARE_FLOOR / 100)
+        # 配置ごとの包絡線 ÷ 配置の平均
+        c.move(x0, rows[2])
+        view = dict(region=[0, ec.SHOWN, 0.5, 2.0], projection=f'X{width}c/{low}cl')
+        fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', 'xa10f5+lTime (a / S-wave speed)',
+                           f'y{ticks([0.5, 0.7, 1, 1.4, 2], [0.6, 0.8, 0.9, 1.2, 1.7])}'
+                           + ('+lEnvelope, layout / mean' if column == 0 else '')], **view)
+        fig.plot(x=[0, ec.SHOWN, ec.SHOWN, 0], y=[0.9, 0.9, 1.1, 1.1], fill=PAPER, **view)
+        fig.plot(x=[0, ec.SHOWN], y=[1, 1], pen=f'0.4p,{GREY}', **view)
+        known = _smooth(cover[f'{kind}_all'], window)
+        seen_ = (cover[f'{kind}_all'] > COMPARE_FLOOR) & (when > 1.0) & (when < ec.SHOWN - 1.0)
+        seeds = [seed for seed in data.SEEDS if f'{kind}_all_{seed}' in cover]
+        for seed in sorted(seeds, key=lambda s: s == ec.SEED):                      # 波形を示した配置を最後に（上に）描く
+            found = _smooth(cover[f'{kind}_all_{seed}'], window)
+            pen = f'0.5p,{INK}' if seed == ec.SEED else f'0.7p,{MEDIA_SHADES[kind][2]}'
+            fig.plot(x=when[seen_], y=np.clip((found / known)[seen_], 0.5, 2.0), pen=pen, **view)
+    for row, (name, label, gain) in enumerate(COMPARE_TRACES):
+        height = rows[0] + tall * (len(COMPARE_TRACES) - 1 - row + 0.6) / len(COMPARE_TRACES)
+        c.write(left - 0.15, height + 0.17, label, 7.5, 'MR')
+        c.write(left - 0.15, height - 0.17, f'@~\\264@~ {gain}', 7, 'MR', colour='#555555')
+    foot = base - 1.2
+    for k, kind in enumerate(ec.CRACKED):
+        c.key(left + 0.34 * k, foot, '', pen=f'2.2p,{MEDIA_PALE[kind]}', length=0.3)
+    c.write(left + 1.12, foot, f'mean of the {len(data.SEEDS)} layouts', 7.5)
+    c.key(left + 4.9, foot, f'layout {ec.SEED} (its waveforms are in the top row)', pen=f'0.5p,{INK}', length=0.6, size=7.5)
+    c.key(left + 11.6, foot, 'no cracks', pen=f'0.7p,{GREY}', length=0.6, size=7.5)
+    c.write(left, foot - 0.42, 'Bottom row, each layout / mean:', 7.5)
+    for k, kind in enumerate(ec.CRACKED):
+        c.key(left + 4.9 + 0.3 * k, foot - 0.42, '', pen=f'0.7p,{MEDIA_SHADES[kind][2]}', length=0.26)
+    c.write(left + 5.9, foot - 0.42, 'the other five layouts', 7.5)
+    c.key(left + 11.6, foot - 0.42, 'within 10 %', band=PAPER, length=0.6, size=7.5)
+    radius = list(data.RINGS)[ec.RING]
+    notes = COMPARE_NOTE + (f'Mean-square velocity: mean over the receivers at r = {radius:g} a (two components), divided by its peak '
+                            'without cracks.',
+                            'All curves are from the boundary integral method; in 2-D no finite-difference run holds cracks.')
+    for step, text in enumerate(notes):
+        c.write(left, foot - 0.84 - 0.36 * step, text, 7)
+    c.save('compare_fillings', pdf)
+
+
+def compare_media(pdf=False):
+    """クラックの群（空，ガス，液体）とランダム媒質（指数関数型，ガウス型）の波形と包絡線を並べる．3 次元の図
+    （validation.disc_figures の cluster_media）と同じ並べ方．
+
+    上段：3 つの成分の波形を媒質ごとに重ねる（全帯域，配置 1）．中段：円周上の観測点と配置について平均した包絡線
+    （ほかの媒質を灰色で重ねる）．下段：帯域ごとの包絡線．クラックの群は境界積分法，ランダム媒質は差分法．
+    """
+    from validation import envelope_compare as ec
+    wave, cover = columns('envelope_compare_waveform.csv'), columns('envelope_compare_envelope.csv')
+    time, when = wave['time'], cover['time']
+    media = ec.MEDIA
+    left = 2.35
+    tall, mid = 7.4, 3.2
+    base = 2.9
+    rows = (base + 2 * mid + 2.4, base + mid + 0.85, base)
+    c = Canvas(17.0, rows[0] + tall + 0.65)
+    fig = c.fig
+    # 波形
+    width, gap = 4.45, 0.45
+    shown = (COMPARE_TRACES[1], COMPARE_TRACES[0], COMPARE_TRACES[2])
+    stacked = ('none',) + media
+    for column, (name, label, gain) in enumerate(shown):
+        x0 = left + column * (width + gap)
+        c.move(x0, rows[0])
+        view = dict(region=[0, ec.SHOWN, -0.75, len(stacked) - 0.25], projection=f'X{width}c/{tall}c')
+        fig.basemap(frame=['wSrt', 'xa10f5+lTime (a / S-wave speed)'], **view)
+        heading(fig, f'({"abc"[column]}) {label}' + (f', amplitude @~\\264@~ {gain}' if gain != 1 else ''))
+        for row, medium in enumerate(stacked):
+            level = len(stacked) - 1 - row
+            colour = GREY if medium == 'none' else MEDIA_COLOUR[medium]
+            fig.plot(x=time, y=level + gain * COMPARE_SWING * wave[f'{medium}_{name}'], pen=f'0.7p,{colour}', **view)
+    for row, medium in enumerate(stacked):
+        words = MEDIA_SHORT[medium] + ('-type' if medium in ec.RANDOM else '')
+        c.write(left - 0.15, rows[0] + tall * (len(stacked) - 1 - row + 0.75) / len(stacked), words, 7.5, 'MR')
+    # 包絡線（全帯域）と，帯域ごとの包絡線．枠が狭く，隣の枠の数字と重なるので，右端の時刻（60）には数字を付けない
+    width, gap = 2.65, 0.25
+    marks = 'x' + ticks([0, 20, 40], [10, 30, 50, 60])
+    for column, medium in enumerate(media):
+        x0 = left + column * (width + gap)
+        c.move(x0, rows[1])
+        view = dict(region=[0, ec.SHOWN, COMPARE_FLOOR, 3], projection=f'X{width}c/{mid}cl')
+        fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', marks,
+                           'ya1p' + ('+lMean-square velocity' if column == 0 else '')], **view)
+        for other in media:
+            if other != medium:
+                curve(fig, view, when, cover[f'{other}_all'], '0.5p,#c9c9c9', COMPARE_FLOOR / 100)
+        curve(fig, view, when, cover['none_all'], f'0.6p,{INK},2_1.5', COMPARE_FLOOR / 100)
+        curve(fig, view, when, cover[f'{medium}_all'], f'1.3p,{MEDIA_COLOUR[medium]}', COMPARE_FLOOR / 100)
+        heading(fig, f'({"defgh"[column]}) ' + MEDIA_SHORT[medium].capitalize())
+        c.move(x0, rows[2])
+        fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', marks + ('+lTime (a / S-wave speed)' if column == 2 else ''),
+                           'ya1p' + ('+lMean-square velocity' if column == 0 else '')], **view)
+        for band, shade in zip(data.BANDS, MEDIA_SHADES[medium][2::-1]):
+            curve(fig, view, when, cover[f'{medium}_{band}'], f'1p,{shade}', COMPARE_FLOOR / 100)
+    foot = base - 1.05
+    c.key(left, foot + 0.02, 'this medium', pen=f"1.3p,{MEDIA_COLOUR['dry']}", length=0.6, size=7.5)
+    c.key(left + 2.7, foot + 0.02, 'the other four media', pen='0.5p,#c9c9c9', length=0.6, size=7.5)
+    c.key(left + 6.5, foot + 0.02, 'no scatterers', pen=f'0.6p,{INK},2_1.5', length=0.6, size=7.5)
+    c.write(left, foot - 0.4, 'Bottom row, bands of k@-s@-a (darker = higher):', 7.5)
+    for step, (low, high) in enumerate(data.BANDS.values()):
+        c.key(left + 5.9 + 2.5 * step, foot - 0.4, f'{low:g} to {high:g}', pen=f"1p,{MEDIA_SHADES['dry'][2 - step]}",
+              length=0.6, size=7.5)
+    radius = list(data.RINGS)[ec.RING]
+    notes = (f'Cracks: boundary integral method.  Random media: finite differences, grid spacing 0.1 a.  Waveforms: layout {ec.SEED}.',
+             f'Envelopes: mean over the receivers at r = {radius:g} a and the {len(data.SEEDS)} layouts, divided by the peak without '
+             'scatterers in that band.', COMPARE_NOTE[0])
+    for step, text in enumerate(notes):
+        c.write(left, foot - 0.82 - 0.36 * step, text, 7)
+    c.save('compare_media', pdf)
+
+
+SOURCE_NAMES = {'explosion': 'Explosion', 'force': 'Single force', 'couple': 'Shear source'}
+SOURCE_PARTS = {'radial': 'radial', 'transverse': 'transverse'}
+SOURCE_FLOOR = 1e-2                 # 出したエネルギーあたりの包絡線の縦軸の下端
+
+
+def compare_sources(pdf=False):
+    """震源の種類（爆発，力，断層型）による波形と包絡線の違いを並べる．compare_media と同じ様式．
+
+    上段：震源の種類ごとに，主な直達波が強く出る方位の観測点 1 つの波形を，媒質ごとに重ねる（全帯域，配置 1）．
+    中段：円周上の観測点と配置について平均した包絡線を，震源の種類ごとに，5 つの媒質で重ねる（その震源の，散乱体のない場合の
+    最大値を 1 とする）．下段：同じ包絡線を，震源が出すエネルギーあたりの値にして，媒質ごとに，震源の種類で重ねる．破線は，
+    爆発と断層型の包絡線の重みつきの和で，力の震源の包絡線にあたる．ランダム媒質には，力の震源の波形がない．
+    """
+    from validation import envelope_compare as ec
+    wave, cover = columns('envelope_compare_source_waveform.csv'), columns('envelope_compare_source_envelope.csv')
+    spots = {r['source']: r for r in read('envelope_compare_source_receivers.csv')}
+    time, when = wave['time'], cover['time']
+    media = ec.MEDIA
+    left = 2.35
+    tall, mid = 7.0, 3.2
+    base = 3.3
+    rows = (base + 2 * mid + 2.95, base + mid + 1.35, base)
+    c = Canvas(17.0, rows[0] + tall + 0.65)
+    fig = c.fig
+    # 波形
+    width, gap = 4.45, 0.45
+    stacked = ('none',) + media
+    for column, source in enumerate(ec.KINDS):
+        x0 = left + column * (width + gap)
+        c.move(x0, rows[0])
+        view = dict(region=[0, ec.SHOWN, -0.75, len(stacked) - 0.25], projection=f'X{width}c/{tall}c')
+        fig.basemap(frame=['wSrt', 'xa10f5+lTime (a / S-wave speed)'], **view)
+        heading(fig, f'({"abc"[column]}) {SOURCE_NAMES[source]}, {SOURCE_PARTS[spots[source]["component"]]}')
+        for row, medium in enumerate(stacked):
+            level = len(stacked) - 1 - row
+            if f'{medium}_{source}' not in wave:
+                fig.text(x=ec.SHOWN / 2, y=level, text='no run', font=f'7.5p,{FONT},{GREY}', justify='MC', **view)
+                continue
+            colour = GREY if medium == 'none' else MEDIA_COLOUR[medium]
+            fig.plot(x=time, y=level + COMPARE_SWING * wave[f'{medium}_{source}'], pen=f'0.7p,{colour}', **view)
+    for row, medium in enumerate(stacked):
+        words = MEDIA_SHORT[medium] + ('-type' if medium in ec.RANDOM else '')
+        c.write(left - 0.15, rows[0] + tall * (len(stacked) - 1 - row + 0.75) / len(stacked), words, 7.5, 'MR')
+    # 包絡線．震源の種類ごとに，5 つの媒質を重ねる
+    for column, source in enumerate(ec.KINDS):
+        x0 = left + column * (width + gap)
+        c.move(x0, rows[1])
+        view = dict(region=[0, ec.SHOWN, COMPARE_FLOOR, 3], projection=f'X{width}c/{mid}cl')
+        fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', 'xa10f5',
+                           'ya1p' + ('+lMean-square velocity' if column == 0 else '')], **view)
+        curve(fig, view, when, cover[f'none_{source}'], f'0.6p,{INK},2_1.5', COMPARE_FLOOR / 100)
+        for medium in media[::-1]:
+            if f'{medium}_{source}' in cover:
+                curve(fig, view, when, cover[f'{medium}_{source}'], f'1p,{MEDIA_COLOUR[medium]}', COMPARE_FLOOR / 100)
+        heading(fig, f'({"def"[column]}) {SOURCE_NAMES[source]}')
+    # 出したエネルギーあたりの包絡線．媒質ごとに，震源の種類を重ねる
+    width, gap = 2.65, 0.25
+    marks = 'x' + ticks([0, 20, 40], [10, 30, 50, 60])
+    shade = {'explosion': 0, 'force': 1, 'couple': 3}
+    for column, medium in enumerate(media):
+        x0 = left + column * (width + gap)
+        c.move(x0, rows[2])
+        view = dict(region=[0, ec.SHOWN, SOURCE_FLOOR, 1], projection=f'X{width}c/{mid}cl')
+        fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', marks + ('+lTime (a / S-wave speed)' if column == 2 else ''),
+                           'ya1p' + ('+lPer radiated energy' if column == 0 else '')], **view)
+        for source in ec.KINDS[::-1]:
+            if f'{medium}_{source}_energy' in cover:
+                curve(fig, view, when, cover[f'{medium}_{source}_energy'], f'1.1p,{MEDIA_SHADES[medium][shade[source]]}',
+                      SOURCE_FLOOR / 100)
+        curve(fig, view, when, cover[f'{medium}_sum_energy'], f'0.6p,{INK},2_1.5', SOURCE_FLOOR / 100)
+        heading(fig, f'({"ghijk"[column]}) ' + MEDIA_SHORT[medium].capitalize())
+    foot = base - 1.05
+    c.write(left, foot + 0.02, 'Middle row: colours as in the top row;', 7.5)
+    c.key(left + 5.75, foot + 0.02, 'no scatterers', pen=f'0.6p,{INK},2_1.5', length=0.6, size=7.5)
+    c.write(left, foot - 0.4, 'Bottom row:', 7.5)
+    for step, source in enumerate(ec.KINDS):
+        c.key(left + 1.75 + 2.45 * step, foot - 0.4, SOURCE_NAMES[source].lower(), pen=f"1.1p,{MEDIA_SHADES['dry'][shade[source]]}",
+              length=0.5, size=7.5)
+    first, second = ec.mixture()
+    c.key(left + 9.25, foot - 0.4, f'{first:.3f} explosion + {second:.3f} shear source', pen=f'0.6p,{INK},2_1.5', length=0.6, size=7.5)
+    radius = list(data.RINGS)[ec.RING]
+    share = ', '.join(f'{SOURCE_NAMES[source].lower()} {data.P_SHARE[source]:.2f}' for source in ec.KINDS)
+    notes = (f'Top row: one receiver at r = {radius:g} a (layout {ec.SEED}) where the main direct wave of that source is strong (P for the '
+             'explosion, S for the others).',
+             f'Middle row: mean over the receivers at r = {radius:g} a and the {len(data.SEEDS)} layouts, divided by the peak without '
+             'scatterers for that source.',
+             'Bottom row: the same envelopes per energy radiated in the rock without scatterers (1 = peak of the shear source '
+             'without scatterers).',
+             f'P share of the radiated energy (2-D): {share}.  No single-force run for the random media.')
+    for step, words in enumerate(notes):
+        c.write(left, foot - 0.82 - 0.36 * step, words, 7)
+    c.save('compare_sources', pdf)
+
+
 DRAWINGS = {'concept': concept, 'flow': flow, 'structure': structure, 'waveforms': waveforms,
             'envelope_making': envelope_making,
             'envelopes_two_stage': envelopes_two_stage, 'two_stage_results': two_stage_results,
             'envelopes_one_stage': envelopes_one_stage, 'one_stage_misfit': one_stage_misfit,
             'one_stage_estimates': one_stage_estimates, 'region': region, 'ranges': ranges,
             'random_structure': random_structure, 'random_envelopes': random_envelopes, 'random_results': random_results,
-            'random_ratio': random_ratio, 'random_stiffness': random_stiffness, 'random_lengths': random_lengths}
+            'random_ratio': random_ratio, 'random_stiffness': random_stiffness, 'random_lengths': random_lengths,
+            'compare_concept': compare_concept, 'compare_model': compare_model, 'compare_fillings': compare_fillings,
+            'compare_media': compare_media, 'compare_sources': compare_sources}
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

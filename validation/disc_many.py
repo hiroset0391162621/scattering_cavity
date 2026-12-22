@@ -144,7 +144,7 @@ class Coupled:
     centres, normals : クラックの中心と法線．形は (クラック, 3)
     kp, ks           : 母岩の波数 × 半径（複素数でもよい）
     highest          : 展開の最高次 l．None なら ks から決める
-    levels           : 相互作用の積分点の数（LEVELS と同じ形）
+    levels           : 相互作用の積分点の数（LEVELS と同じ形）．空にすると相互作用を入れない（1 枚ずつの散乱の和になる）
     """
 
     def __init__(self, centres, normals, kp, ks, highest=None, levels=LEVELS):
@@ -163,7 +163,7 @@ class Coupled:
         self._single = DiscSolution(kp, ks, highest=self.highest, radial=2)
         self._made = {}
         self.gaps = np.full((self.count, self.count), np.inf)
-        for i in range(self.count):
+        for i in range(self.count if levels else 0):
             for j in range(i + 1, self.count):
                 if np.linalg.norm(self.centres[i] - self.centres[j]) < 2 + levels[0][0]:
                     self.gaps[i, j] = self.gaps[j, i] = gap(self.centres[i], self.axes[i], self.centres[j], self.axes[j])

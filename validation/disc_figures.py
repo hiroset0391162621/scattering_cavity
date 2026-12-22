@@ -5,12 +5,16 @@
 
 図は concept（モデルの概念図），attenuation（減衰．2 次元と 3 次元），transport（輸送平均自由行程と，観測を説明する
 のに必要な密度），published（公表された差分計算との比較），waveform（その波形），envelope（3 次元の包絡線），
-grid_cells（差分法の格子の上のクラックと，クラック 1 枚の散乱波の波形），grid_accuracy（その精度）の 8 枚．
+grid_cells（差分法の格子の上のクラックと，クラック 1 枚の散乱波の波形），grid_accuracy（その精度），
+cluster_concept（クラック群の計算の考え方），cluster_model（クラック群とランダム媒質の計算で仮定した構造），
+cluster_fillings（クラック群の波形と包絡線．中身 3 通りを並べ，境界積分法と差分法を重ねる），
+cluster_media（クラック群とランダム媒質の波形と包絡線）の 12 枚．
 
 図の材料は，validation.disc の結果（results/disc_*.csv．compare と published を先に実行しておく）と，
 observations/theory_grid.py の 2 つの表，observations/mean_free_path.csv である．
 3 次元の包絡線（envelope）だけはここで計算し（約 1 分），results/disc_envelope.csv に残す．
 grid_cells と grid_accuracy には，validation.disc_grid の run と table の結果が要る．
+cluster_concept，cluster_fillings，cluster_media には，validation.disc_cluster の exact，grid，table の結果が要る．
 図の中の文字は英語にした（validation.synthetic_figures と同じ理由）．
 """
 import argparse
@@ -586,6 +590,172 @@ def _chords(centres, normals):
     return np.array(out)
 
 
+def cluster_concept(pdf=False, cells=8):
+    """クラック群の計算の考え方．
+
+    (a) 問題：点の力から出た波がクラックの群を通る，(b) 中身 3 通り（面のずれにかかる条件），(c) 2 つの計算方法，
+    (d) 比較に使うランダム媒質，(e) 記録から読む量．
+    (a) から (c) のクラックは模式的なもので，計算に使った並びではない．(d) は計算に使った媒質の断面，(e) は計算した包絡線である．
+    """
+    import pygmt
+    import xarray
+    from validation import disc_cluster as dc
+    rng = np.random.default_rng(5)
+    c = Sheet(17.0, 15.4)
+    fig = c.fig
+    turn = np.linspace(0, 2 * np.pi, 181)
+    dark, box = '#2f3b4a', 3.4
+    # (a) 問題．クラックは模式的に置く
+    page = c.page()
+    centre, unit = np.array([2.95, 12.3]), 2.35 / dc.DISTANCE              # unit：長さ a が紙の上で何 cm か
+    for radius, dash in ((dc.SPHERE, '3_2:0'), (dc.DISTANCE, '1_1.5:0')):
+        fig.plot(x=centre[0] + unit * radius * np.cos(turn), y=centre[1] + unit * radius * np.sin(turn),
+                 pen=f'0.5p,{GREY},{dash}', **page)
+    angles = np.radians(np.arange(10) * 36.0 + 12.0)
+    around = np.column_stack([np.cos(angles), np.sin(angles)])
+    stations = centre + unit * dc.DISTANCE * around
+    spots = []
+    while len(spots) < 12:
+        spot = centre + unit * rng.uniform(-dc.SPHERE, dc.SPHERE, 2)
+        if (0.5 < np.hypot(*(spot - centre)) < unit * dc.SPHERE - 0.12
+                and all(np.hypot(*(spot - other)) > 0.7 for other in spots)):
+            spots.append(spot)
+    spots = np.array(spots)
+    squash = np.maximum(rng.uniform(0, 1, len(spots)), 0.1)
+    fig.plot(data=np.column_stack([spots, rng.uniform(0, 180, len(spots)), np.full(len(spots), 2 * unit), 2 * unit * squash]),
+             style='e', fill='#dfe6ee', pen=f'0.5p,{dark}', **page)
+
+    def near(x, y):
+        return spots[np.argmin(np.hypot(*(spots - centre - [x, y]).T))]
+
+    def clearance(station):
+        """震源から観測点への線分と，クラックの中心との距離の最小値．"""
+        way = station - centre
+        share = np.clip((spots - centre) @ way / (way @ way), 0, 1)
+        return np.hypot(*(spots - centre - share[:, None] * way).T).min()
+
+    clear = stations[np.argmax([clearance(station) for station in stations])]      # 直達波は，クラックを通らない向きに描く
+    fig.plot(x=[centre[0], clear[0]], y=[centre[1], clear[1]], pen=f'0.8p,{INK},3_2:0', **page)
+    path = np.array([centre, near(-0.8, 0.6), near(-0.9, -0.7), near(0.5, -0.9), stations[8]])
+    fig.plot(x=path[:, 0], y=path[:, 1], pen=f'0.8p,{ACCENT}', **page)
+    fig.plot(x=stations[:, 0], y=stations[:, 1], style='i0.22c', fill=INK, pen=f'0.4p,{INK}', **page)
+    fig.plot(x=[centre[0]], y=[centre[1]], style='a0.36c', fill=ACCENT, pen=f'0.4p,{INK}', **page)
+    c.write(0.3, 15.05, '(a) Waves crossing a cluster of cracks', 8.5)
+    c.key(0.3, 9.5, 'point force', style='a0.32c', fill=ACCENT, pen=f'0.4p,{INK}', length=0.3, size=7.5)
+    c.key(2.25, 9.5, f'receivers (r = {dc.DISTANCE:g} a)', style='i0.22c', fill=INK, length=0.3, size=7.5)
+    c.key(5.3, 9.5, 'direct wave', pen=f'0.8p,{INK},3_2:0', length=0.55, size=7.5)
+    c.key(0.3, 9.1, 'wave scattered several times', pen=f'0.8p,{ACCENT}', length=0.55, size=7.5)
+    c.key(5.3, 9.1, f'crack centres lie inside r = {dc.SPHERE:g} a', pen=f'0.5p,{GREY},3_2:0', length=0.55, size=7.5)
+    # (b) 中身 3 通り．クラックを横から見て，2 つの面のずれ（開口と，面に沿うずれ）を矢印で描く
+    c.write(7.0, 15.05, '(b) Three fillings: what the two faces of a crack may do', 8.5)
+    inside = {'dry': 'white', 'gas': '#d6f2ec', 'liquid': '#fbdcc9'}
+    words = {'dry': ('dry (empty)', 'opening: free;  slip: free'),
+             'gas': ('gas-filled', 'opening: resisted by a spring;  slip: free'),
+             'liquid': ('liquid-filled', 'opening: none;  slip: free')}
+    long, gap, reach, aside = 2.7, 0.56, 0.36, 0.6
+    edge = 0.5 * gap * np.sqrt(1 - (aside / (long / 2)) ** 2)              # 中心から aside だけ離れたところの，面の高さ
+    for row, kind in enumerate(dc.CRACKED):
+        mid = np.array([8.55, 13.85 - 1.55 * row])
+        fig.plot(data=[[*mid, 0.0, long, gap]], style='e', fill=inside[kind], pen=f'0.9p,{INK}', **c.page())
+        if kind != 'liquid':
+            for sign in (1, -1):
+                base = mid + [-aside, sign * (edge + 0.05)]
+                fig.plot(data=[[*base, base[0], base[1] + sign * reach]], style='v0.16c+e+h0.3+s', pen=f'0.9p,{INK}',
+                         fill=INK, **c.page())
+        if kind == 'gas':
+            zigzag = 0.07 * np.array([0, 1, -1, 1, -1, 1, -1, 1, 0])
+            fig.plot(x=mid[0] - aside + zigzag, y=mid[1] + np.linspace(-edge, edge, len(zigzag)),
+                     pen=f'0.8p,{MEDIUM_SHADES["gas"][1]}', **c.page())
+        for sign in (1, -1):
+            base = mid + [aside - sign * 0.3, sign * (edge + 0.13)]
+            fig.plot(data=[[*base, base[0] + sign * 0.6, base[1]]], style='v0.16c+e+h0.3+s', pen=f'0.9p,{INK}', fill=INK,
+                     **c.page())
+        c.write(10.35, mid[1] + 0.2, words[kind][0], 8, bold=True)
+        c.write(10.35, mid[1] - 0.2, words[kind][1], 7.5)
+    # (c) 2 つの計算方法．同じ 5 枚のクラックを，面の上の未知数と，格子の箱で描く
+    c.write(0.3, 8.5, '(c) Two ways to compute the same waves', 8.5)
+    cracks = ((-0.5, 0.5, 35.0), (0.45, 0.55, -40.0), (-0.6, -0.35, 95.0), (0.2, -0.6, 10.0), (0.66, -0.08, 70.0))
+    ends = np.array([[[x - 0.3 * np.cos(np.radians(t)), y - 0.3 * np.sin(np.radians(t))],
+                      [x + 0.3 * np.cos(np.radians(t)), y + 0.3 * np.sin(np.radians(t))]] for x, y, t in cracks])
+    c.move(0.3, 4.8)
+    view = dict(region=[-1, 1, -1, 1], projection=f'X{box}c')
+    fig.plot(x=[-1, 1, 1, -1, -1], y=[-1, -1, 1, 1, -1], fill='white', pen=f'0.5p,{GREY}', **view)
+    mids = ends.mean(axis=1)
+    for i in range(len(mids)):
+        for j in range(i):
+            fig.plot(x=mids[[i, j], 0], y=mids[[i, j], 1], pen='0.4p,#b5b5b5', **view)
+    for first, second in ends:
+        fig.plot(x=[first[0], second[0]], y=[first[1], second[1]], pen=f'2p,{dark}', **view)
+        dots = first + np.linspace(0.1, 0.9, 5)[:, None] * (second - first)
+        fig.plot(x=dots[:, 0], y=dots[:, 1], style='c0.09c', fill='white', pen=f'0.4p,{dark}', **view)
+    fig.plot(x=[0], y=[0], style='a0.34c', fill=ACCENT, pen=f'0.4p,{INK}', **view)
+    count, layer = 17, 2                                                   # 格子の箱の数と，吸収境界の厚さ（模式的）
+    c.move(8.75, 4.8)
+    view = dict(region=[0, count, 0, count], projection=f'X{box}c')
+    fig.plot(x=[0, count, count, 0], y=[0, 0, count, count], fill=PAPER, **view)
+    fig.plot(x=[layer, count - layer, count - layer, layer], y=[layer, layer, count - layer, count - layer], fill='white',
+             **view)
+    marked = set()
+    for first, second in ends:
+        for share in np.linspace(0, 1, 200):
+            marked.add(tuple(np.floor((first + share * (second - first) + 1) / 2 * (count - 2 * layer) + layer).astype(int)))
+    marked = np.array(sorted(marked)) + 0.5
+    fig.plot(x=marked[:, 0], y=marked[:, 1], style=f's{box / count:.4f}c', fill=dark, **view)
+    for k in range(count + 1):
+        fig.plot(x=[k, k], y=[0, count], pen='0.25p,#c4c4c4', **view)
+        fig.plot(x=[0, count], y=[k, k], pen='0.25p,#c4c4c4', **view)
+    fig.plot(x=[0, count, count, 0, 0], y=[0, 0, count, count, 0], pen=f'0.5p,{GREY}', **view)
+    fig.plot(x=[count / 2], y=[count / 2], style='a0.34c', fill=ACCENT, pen=f'0.4p,{INK}', **view)
+    notes = ((3.95, 'Boundary integral method', ('unknowns: offsets of the faces', 'every crack acts on all others',
+                                                 'one linear system per frequency', 'no grid; exact for one crack')),
+             (12.4, 'Finite differences', ('the whole volume on a grid', 'crack: a layer of altered cells',
+                                           'stepping in time', '8, 12 or 16 cells per radius')))
+    for x, head, lines in notes:
+        c.write(x, 7.75, head, 8, bold=True)
+        for k, text in enumerate(lines):
+            c.write(x, 7.25 - 0.42 * k, text, 7.5)
+    c.write(8.75 + box / 2, 4.8 + 0.5 * layer * box / count, 'absorbing layer', 6.5, 'CM', colour='#555555')
+    # (d) 比較に使うランダム媒質（計算に使った指数関数型の媒質の，震源を通る断面）
+    c.write(0.3, 4.15, '(d) For comparison: a random medium without cracks', 8.5)
+    palette = str(Path(SCRATCH.name) / 'cluster_concept.cpt')
+    limit = dc.CLIP * max(setting['strength'] for setting in dc.MEDIA.values())
+    pygmt.makecpt(cmap=f'{SLOW},{EVEN},{FAST}', series=[-limit, limit], continuous=True, background='o', output=palette)
+    spot = dc.grid_of(cells)
+    x = (np.arange(spot['n']) - spot['origin'] + 0.5) / cells
+    field = dc.fluctuation('exponential', cells)[:, :, spot['origin']]
+    c.move(0.3, 0.4)
+    view = dict(region=[-dc.HALF, dc.HALF, -dc.HALF, dc.HALF], projection=f'X{box}c')
+    fig.grdimage(grid=xarray.DataArray(field.T, coords={'y': x, 'x': x}, dims=('y', 'x')), cmap=palette, **view)
+    fig.plot(x=dc.DISTANCE * np.cos(turn), y=dc.DISTANCE * np.sin(turn), pen=f'0.5p,{GREY},1_1.5:0', **view)
+    fig.plot(x=dc.DISTANCE * around[:, 0], y=dc.DISTANCE * around[:, 1], style='i0.2c', fill=INK, pen='0.4p,white', **view)
+    fig.plot(x=[0], y=[0], style='a0.34c', fill='white', pen=f'0.5p,{INK}', **view)
+    fig.plot(x=[-dc.HALF, dc.HALF, dc.HALF, -dc.HALF, -dc.HALF], y=[-dc.HALF, -dc.HALF, dc.HALF, dc.HALF, -dc.HALF],
+             pen=f'0.5p,{GREY}', **view)
+    for k, text in enumerate(('no cracks', 'wave speeds and density fluctuate', '(red: slow, blue: fast)',
+                              'correlation distance: a', 'exponential or Gaussian type', 'finite differences only')):
+        c.write(3.95, 3.5 - 0.42 * k, text, 7.5)
+    # (e) 記録から読む量．計算した包絡線（空のクラック群，境界積分法）に，表で使う時間の範囲を重ねる
+    c.write(8.75, 4.15, '(e) What is read from the records', 8.5)
+    cover = _columns('disc_cluster_envelope.csv')
+    exact = f'exact{dc.SHOWN}'
+    c.move(9.9, 1.15)
+    top = 30.0
+    view = dict(region=[0, dc.END, 1e-4, top], projection='X6.8c/2.75cl')
+    for low, high in (dc.EARLY, dc.CODA):
+        fig.plot(x=[low, high, high, low], y=[1e-4, 1e-4, top, top], fill=PAPER, **view)
+    fig.plot(x=cover['time'], y=np.maximum(cover[f'none_{exact}_all'], 1e-9), pen=f'0.7p,{GREY}', **view)
+    fig.plot(x=cover['time'], y=np.maximum(cover[f'dry_{exact}_all'], 1e-9), pen=f'1.3p,{COLOUR["dry"]}', **view)
+    fig.basemap(frame=['WSrt', 'xa10f2+lTime (a / S-wave speed)', 'ya1p+lMean-square velocity'], **view)
+    small = f'6.5p,{FONT},{INK}'
+    fig.plot(x=[5.9, 9.2], y=[3.6, 1.15], pen=f'0.4p,{INK}', **view)
+    for x, y, text, justify in ((0.7, 13.0, 'peak: height', 'LM'), (0.7, 4.2, 'and delay', 'LM'),
+                                (np.mean(dc.EARLY), 13.0, 'just after', 'CM'), (np.mean(dc.EARLY), 4.2, 'direct wave', 'CM'),
+                                (np.mean(dc.CODA), 13.0, 'coda:', 'CM'), (np.mean(dc.CODA), 4.2, 'level and decay time', 'CM'),
+                                (13.8, 2.5e-4, 'no cracks', 'LM'), (24.3, 0.03, 'with cracks (dry)', 'LM')):
+        fig.text(x=x, y=y, text=text, font=small, justify=justify, no_clip=True, **view)
+    c.save('cluster_concept', pdf)
+
+
 def cluster_model(pdf=False, cells=12):
     """クラック群とランダム媒質の計算で仮定した構造．
 
@@ -675,13 +845,15 @@ def cluster_model(pdf=False, cells=12):
     strip = xarray.DataArray(np.tile(bar, (2, 1)), coords={'y': [0.0, 1.0], 'x': bar}, dims=('y', 'x'))
     view = dict(region=[-limit, limit, 0, 1], projection=f'X{size}c/0.24c')
     fig.grdimage(grid=strip, cmap=palette, **view)
-    fig.basemap(frame=['wSne', 'xa0.25f0.05+lFluctuation of the P and S speeds, ln(V / V@-0@-)'], **view)
-    setting = next(iter(dc.MEDIA.values()))
-    c.write(right, 1.5, f'Random media: correlation distance {setting["correlation"]:g} a, r.m.s. fluctuation '
-                        f'{100 * setting["strength"]:g} %,', 7.5)
-    c.write(right, 1.1, f'density varies as V@+{dc.BIRCH:g}@+; no fluctuation beyond r = {dc.COVER[1]:g} a.', 7.5)
-    c.write(right, 0.7, f'Grey band in (b): absorbing layer of the finite-difference box ({cells} cells per a).', 7.5)
-    c.write(right, 0.3, 'Receivers shown in (b) to (d) lie within a of the section.', 7.5)
+    fig.basemap(frame=['wSne', 'xa0.2f0.1+lFluctuation of the P and S speeds, ln(V / V@-0@-)'], **view)
+    first, second = dc.MEDIA.values()
+    notes = (f'Random media: correlation distance {first["correlation"]:g} a;',
+             f'r.m.s. fluctuation {100 * first["strength"]:g} % in (c), {100 * second["strength"]:g} % in (d);',
+             f'density varies as V@+{dc.BIRCH:g}@+; no fluctuation beyond r = {dc.COVER[1]:g} a.',
+             f'Grey band in (b): absorbing layer of the grid ({cells} cells per a).',
+             'Receivers shown in (b) to (d) lie within a of the section.')
+    for k, text in enumerate(notes):
+        c.write(right, 1.72 - 0.36 * k, text, 7.5)
     c.save('cluster_model', pdf)
 
 
@@ -693,11 +865,10 @@ MEDIUM_NAMES = {'none': 'no cracks', 'dry': 'dry cracks', 'gas': 'gas-filled cra
                 'exponential': 'exponential-type medium', 'gaussian': 'Gaussian-type medium'}
 # 図に示す波形：(成分の名前, 見出し, 振幅に掛ける倍率)．A は力の向きに近い観測点，B は力に垂直な向きに近い観測点
 TRACES = (('side_across', 'B transverse', 1), ('axis_radial', 'A radial', 2), ('side_radial', 'B radial', 4),
-          ('axis_across', 'A transverse', 4))
-SWING = 0.3                         # 波形の振幅 1（母岩だけの包絡線の最大値の平方根）を，波形の間隔の何倍に描くか
+          ('axis_across', 'A transverse', 2))
+SWING = 0.38                        # 波形の振幅 1（母岩だけの包絡線の最大値の平方根）を，波形の間隔の何倍に描くか
 RECEIVER_NOTE = ('A: the receiver nearest to the direction of the force.  B: the receiver nearest to the plane normal to it.',
-                 'Without scatterers, A radial is the P pulse and B transverse the S pulse; B radial and A transverse hold '
-                 'almost no direct wave.')
+                 'Without scatterers, A radial is the P pulse and B transverse the S pulse; B radial and A transverse are small.')
 
 
 def _columns(name):
@@ -721,64 +892,65 @@ def cluster_fillings(pdf=False):
     exact, grid = f'exact{dc.SHOWN}', f'grid{dc.SHOWN}'
     left, width, gap = 2.35, 4.45, 0.45
     tall, mid, low = 6.4, 3.5, 3.0
-    base = 2.6
-    rows = (base + low + 1.0 + mid + 1.0, base + low + 1.0, base)
+    base = 3.1
+    rows = (base + low + 0.55 + mid + 0.55, base + low + 0.55, base)
     c = Sheet(17.0, rows[0] + tall + 0.65)
     fig = c.fig
     window = int(round(2.0 / dc.SAMPLE)) | 1
+    show = lambda values: np.maximum(values, 1e-9)
     for column, kind in enumerate(dc.CRACKED):
         x0 = left + column * (width + gap)
         # 波形
         c.move(x0, rows[0])
-        view = dict(region=[0, dc.END, -0.75, len(TRACES) - 0.25], projection=f'X{width}c/{tall}c')
-        fig.basemap(frame=['wSrt', 'xa10f2'], **view)
+        view = dict(region=[0, dc.END, -0.6, len(TRACES) - 0.4], projection=f'X{width}c/{tall}c')
+        fig.basemap(frame=['wsrt', 'xa10f2'], **view)
+        title(fig, f'({"abc"[column]}) {MEDIUM_NAMES[kind].capitalize()}')
         for row, (name, label, gain) in enumerate(TRACES):
             level = len(TRACES) - 1 - row
             fig.plot(x=time, y=level + gain * SWING * wave[f'none_{exact}_{name}'], pen=f'0.7p,{GREY}', **view)
             fig.plot(x=time, y=level + gain * SWING * wave[f'{kind}_{exact}_{name}'], pen=f'2.2p,{PALE[kind]}', **view)
             fig.plot(x=time, y=level + gain * SWING * wave[f'{kind}_{grid}_{name}'], pen=f'0.5p,{INK}', **view)
-            if column == 0:
-                c.write(x0 - 0.15, rows[0] + tall * (level + 0.75) / len(TRACES), label, 7.5, 'MR')
-                c.write(x0 - 0.15, rows[0] + tall * (level + 0.75) / len(TRACES) - 0.32, f'@~\264@~ {gain}', 7, 'MR',
-                        colour='#555555')
-                c.move(x0, rows[0])
-        title(fig, f'({"abc"[column]}) {MEDIUM_NAMES[kind].capitalize()}')
         # 包絡線
         c.move(x0, rows[1])
         view = dict(region=[0, dc.END, 1e-4, 3], projection=f'X{width}c/{mid}cl')
-        fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', 'xa10f2',
+        fig.basemap(frame=['Wsrt' if column == 0 else 'wsrt', 'xa10f2',
                            'ya1p' + ('+lMean-square velocity' if column == 0 else '')], **view)
-        show = lambda values: np.maximum(values, 1e-9)
         fig.plot(x=time, y=show(cover[f'none_{exact}_all']), pen=f'0.7p,{GREY}', **view)
         fig.plot(x=time, y=show(cover[f'{kind}_{exact}_all']), pen=f'2.2p,{PALE[kind]}', **view)
         fig.plot(x=time, y=show(cover[f'{kind}_{grid}_all']), pen=f'0.5p,{INK}', **view)
         # 包絡線の比
         c.move(x0, rows[2])
-        view = dict(region=[0, dc.END, 0.5, 2.0], projection=f'X{width}c/{low}cl')
+        view = dict(region=[0, dc.END, 0.5, 3.0], projection=f'X{width}c/{low}cl')
         fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', 'xa10f2+lTime (a / S-wave speed)',
-                           f'y{ticks([0.5, 0.7, 1, 1.4, 2], [0.6, 0.8, 0.9, 1.2, 1.7])}'
+                           f'y{ticks([0.5, 0.7, 1, 1.4, 2, 3], [0.6, 0.8, 0.9, 1.2, 1.7, 2.5])}'
                            + ('+lEnvelope, grid / integral' if column == 0 else '')], **view)
         fig.plot(x=[0, dc.END, dc.END, 0], y=[0.9, 0.9, 1.1, 1.1], fill=PAPER, **view)
         fig.plot(x=[0, dc.END], y=[1, 1], pen=f'0.4p,{GREY}', **view)
         for cells, shade in zip(dc.SIZES, MEDIUM_SHADES[kind][2::-1]):
             known = _smooth(cover[f'{kind}_exact{cells}_all'], window)
             found = _smooth(cover[f'{kind}_grid{cells}_all'], window)
-            seen = (known > 3e-4) & (time > 1.0) & (time < dc.END - 1.0)
+            seen = (known > 1e-4) & (time > 1.0) & (time < dc.END - 1.0)
             fig.plot(x=time[seen], y=(found / known)[seen], pen=f'1p,{shade}', **view)
-    foot = base - 1.15
-    c.key(left, foot, 'boundary integral method', pen=f'2.2p,{PALE["dry"]}', length=0.3, size=7.5)
-    c.key(left + 0.32, foot, '', pen=f'2.2p,{PALE["gas"]}', length=0.3)
-    c.key(left + 0.64, foot, '', pen=f'2.2p,{PALE["liquid"]}', length=0.3)
-    c.write(left + 1.1, foot, 'boundary integral method', 7.5)
+    for row, (name, label, gain) in enumerate(TRACES):
+        height = rows[0] + tall * (len(TRACES) - 1 - row + 0.6) / len(TRACES)
+        c.write(left - 0.15, height + 0.17, label, 7.5, 'MR')
+        c.write(left - 0.15, height - 0.17, f'@~\\264@~ {gain}', 7, 'MR', colour='#555555')
+    foot = base - 1.2
+    for k, kind in enumerate(dc.CRACKED):
+        c.key(left + 0.34 * k, foot, '', pen=f'2.2p,{PALE[kind]}', length=0.3)
+    c.write(left + 1.12, foot, 'boundary integral method', 7.5)
     c.key(left + 4.9, foot, f'finite difference, {dc.SHOWN} cells per radius', pen=f'0.5p,{INK}', length=0.6, size=7.5)
-    c.key(left + 10.2, foot, 'no cracks', pen=f'0.7p,{GREY}', length=0.6, size=7.5)
+    c.key(left + 10.6, foot, 'no cracks', pen=f'0.7p,{GREY}', length=0.6, size=7.5)
+    c.write(left, foot - 0.42, 'Bottom row, grid cells per radius:', 7.5)
     for step, cells in enumerate(dc.SIZES):
+        x = left + 4.55 + 1.75 * step
         for k, kind in enumerate(dc.CRACKED):
-            c.key(left + 3.4 * step + 0.32 * k, foot - 0.42, '', pen=f'1p,{MEDIUM_SHADES[kind][2 - step]}', length=0.3)
-        c.write(left + 3.4 * step + 1.1, foot - 0.42, f'bottom row: {cells} cells per radius' if step == 0
-                else f'{cells} cells per radius', 7.5)
-    c.key(left + 11.3, foot - 0.42, 'within 10 %', band=PAPER, length=0.4, size=7.5)
-    for step, text in enumerate(RECEIVER_NOTE):
+            c.key(x + 0.3 * k, foot - 0.42, '', pen=f'1p,{MEDIUM_SHADES[kind][2 - step]}', length=0.26)
+        c.write(x + 1.0, foot - 0.42, f'{cells}', 7.5)
+    c.key(left + 10.6, foot - 0.42, 'within 10 %', band=PAPER, length=0.6, size=7.5)
+    notes = RECEIVER_NOTE + (f'Mean-square velocity: mean over the {dc.RECEIVERS} receivers (three components), divided by its '
+                             'peak without cracks.',)
+    for step, text in enumerate(notes):
         c.write(left, foot - 0.84 - 0.36 * step, text, 7)
     c.save('cluster_fillings', pdf)
 
@@ -797,8 +969,10 @@ def cluster_media(pdf=False):
     method = {**{name: exact for name in ('none',) + dc.CRACKED}, **{name: grid for name in dc.MEDIA}}
     left = 2.35
     tall, mid = 7.4, 3.2
-    base = 2.3
-    rows = (base + 2 * mid + 1.75, base + mid + 0.85, base)
+    base = 2.9
+    rows = (base + 2 * mid + 2.4, base + mid + 0.85, base)
+    short = {'none': 'no scatterers', 'dry': 'dry', 'gas': 'gas-filled', 'liquid': 'liquid-filled',
+             'exponential': 'exponential', 'gaussian': 'Gaussian'}
     c = Sheet(17.0, rows[0] + tall + 0.65)
     fig = c.fig
     # 波形
@@ -810,17 +984,16 @@ def cluster_media(pdf=False):
         c.move(x0, rows[0])
         view = dict(region=[0, dc.END, -0.75, len(stacked) - 0.25], projection=f'X{width}c/{tall}c')
         fig.basemap(frame=['wSrt', 'xa10f2+lTime (a / S-wave speed)'], **view)
+        title(fig, f'({"abc"[column]}) {label}' + (f', amplitude @~\\264@~ {gain}' if gain != 1 else ''))
         for row, medium in enumerate(stacked):
             level = len(stacked) - 1 - row
             colour = GREY if medium == 'none' else MEDIUM_COLOUR[medium]
             fig.plot(x=time, y=level + gain * SWING * wave[f'{medium}_{method[medium]}_{name}'], pen=f'0.7p,{colour}', **view)
-            if column == 0:
-                words = MEDIUM_NAMES[medium].replace(' cracks', '').replace(' medium', '')
-                c.write(x0 - 0.15, rows[0] + tall * (level + 0.75) / len(stacked), words, 7.5, 'MR')
-                c.move(x0, rows[0])
-        title(fig, f'({"abc"[column]}) {label}' + (f', amplitude @~\264@~ {gain}' if gain != 1 else ''))
+    for row, medium in enumerate(stacked):
+        words = short[medium] + ('-type' if medium in dc.MEDIA else '')
+        c.write(left - 0.15, rows[0] + tall * (len(stacked) - 1 - row + 0.75) / len(stacked), words, 7.5, 'MR')
     # 包絡線（全帯域）と，帯域ごとの包絡線
-    width, gap = 2.6, 0.2
+    width, gap = 2.65, 0.25
     names = list(dc.BANDS)
     for column, medium in enumerate(media):
         x0 = left + column * (width + gap)
@@ -834,7 +1007,7 @@ def cluster_media(pdf=False):
                 fig.plot(x=time, y=show(cover[f'{other}_{method[other]}_all']), pen='0.5p,#c9c9c9', **view)
         fig.plot(x=time, y=show(cover[f'none_{exact}_all']), pen=f'0.6p,{INK},2_1.5', **view)
         fig.plot(x=time, y=show(cover[f'{medium}_{method[medium]}_all']), pen=f'1.3p,{MEDIUM_COLOUR[medium]}', **view)
-        title(fig, f'({"defgh"[column]}) ' + MEDIUM_NAMES[medium].replace(' cracks', '').replace(' medium', '').capitalize())
+        title(fig, f'({"defgh"[column]}) ' + short[medium].capitalize())
         c.move(x0, rows[2])
         fig.basemap(frame=['WSrt' if column == 0 else 'wSrt', 'xa10f5' + ('+lTime (a / S-wave speed)' if column == 2 else ''),
                            'ya1p' + ('+lMean-square velocity' if column == 0 else '')], **view)
@@ -844,19 +1017,22 @@ def cluster_media(pdf=False):
     c.key(left, foot + 0.02, 'this medium', pen=f'1.3p,{MEDIUM_COLOUR["dry"]}', length=0.6, size=7.5)
     c.key(left + 2.7, foot + 0.02, 'the other four media', pen='0.5p,#c9c9c9', length=0.6, size=7.5)
     c.key(left + 6.5, foot + 0.02, 'no scatterers', pen=f'0.6p,{INK},2_1.5', length=0.6, size=7.5)
-    for step, (band, (low, high)) in enumerate(dc.BANDS.items()):
-        c.key(left + 4.0 * step, foot - 0.4, ('bottom row: ' if step == 0 else '') + f'k@-s@-a = {low:g} to {high:g}',
-              pen=f'1p,{MEDIUM_SHADES["dry"][2 - step]}', length=0.6, size=7.5)
-    c.write(left + 11.6, foot - 0.4, '(darker = higher frequency)', 7.5)
-    c.write(left, foot - 0.82, 'Cracks: boundary integral method.  Random media: finite difference, '
-                               f'{dc.SHOWN} cells per radius.  Envelopes are means over the {dc.RECEIVERS} receivers,', 7)
-    c.write(left, foot - 1.16, 'divided by the peak without scatterers (in the same band).  ' + RECEIVER_NOTE[0], 7)
+    c.write(left, foot - 0.4, 'Bottom row, bands of k@-s@-a (darker = higher):', 7.5)
+    for step, (low, high) in enumerate(dc.BANDS.values()):
+        c.key(left + 5.9 + 2.5 * step, foot - 0.4, f'{low:g} to {high:g}', pen=f'1p,{MEDIUM_SHADES["dry"][2 - step]}',
+              length=0.6, size=7.5)
+    notes = (f'Cracks: boundary integral method.  Random media: finite difference, {dc.SHOWN} cells per radius.',
+             f'Envelopes: mean over the {dc.RECEIVERS} receivers (three components), divided by the peak without scatterers '
+             'in that band.', RECEIVER_NOTE[0])
+    for step, text in enumerate(notes):
+        c.write(left, foot - 0.82 - 0.36 * step, text, 7)
     c.save('cluster_media', pdf)
 
 
 DRAWINGS = {'concept': concept, 'attenuation': attenuation, 'transport': transport, 'published': published,
             'waveform': waveform, 'envelope': envelope, 'grid_cells': grid_cells, 'grid_accuracy': grid_accuracy,
-            'cluster_model': cluster_model, 'cluster_fillings': cluster_fillings, 'cluster_media': cluster_media}
+            'cluster_concept': cluster_concept, 'cluster_model': cluster_model, 'cluster_fillings': cluster_fillings,
+            'cluster_media': cluster_media}
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

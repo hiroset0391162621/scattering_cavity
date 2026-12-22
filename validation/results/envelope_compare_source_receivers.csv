@@ -1,0 +1,14 @@
+source,wave,component,azimuth,case,count,amplitude,median,low,high
+explosion,P,radial,230,dry,70,0.320479,0.31951,0.14936,0.541227
+explosion,P,radial,230,gas,70,0.40476,0.365885,0.183553,0.60476
+explosion,P,radial,230,liquid,70,0.830445,0.836727,0.684659,0.957238
+explosion,P,radial,230,exponential,72,0.414971,0.493167,0.338382,0.747167
+explosion,P,radial,230,gaussian,72,0.620842,0.514507,0.34081,0.736258
+force,S,transverse,25,dry,22,0.211448,0.258829,0.11642,0.454541
+force,S,transverse,25,gas,22,0.362554,0.341667,0.166697,0.566344
+force,S,transverse,25,liquid,22,0.637219,0.615263,0.415993,0.949141
+couple,S,transverse,130,dry,19,0.230246,0.249792,0.187286,0.390507
+couple,S,transverse,130,gas,19,0.335859,0.339982,0.219952,0.475158
+couple,S,transverse,130,liquid,19,0.461077,0.569845,0.359126,0.726767
+couple,S,transverse,130,exponential,20,0.432446,0.339554,0.264436,0.566967
+couple,S,transverse,130,gaussian,20,0.45716,0.478917,0.23613,0.819158

@@ -1,6 +1,7 @@
 """包絡線（エンベロープ）の解析を試すための合成波形．多数クラックの直接計算で作る．
 
     python3 -m validation.envelope_data run --workers 3     # 直接計算（約 80 分．できた分は残り，続きから再開する）
+    python3 -m validation.envelope_data run --case gas --workers 3      # ガス入りのクラックの群（同じ配置）
     python3 -m validation.envelope_data show                # 帯域と震源ごとの要約
 
 円形の領域にクラックをランダムに置き，中心の震源から出た波を同心円上の観測点で求める．周波数ごとの応答を
@@ -21,7 +22,8 @@ for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS'
 
 import numpy as np
 
-from crackscatter import CrackSet, CrackSystem, Dry, Family, KawaharaYamashita, LineForce, LineMoment, random_cracks
+from crackscatter import (CrackSet, CrackSystem, Dry, Family, Fluid, FluidFilled, KawaharaYamashita, LineForce, LineMoment,
+                          random_cracks)
 from crackscatter.meanwave import run_many
 from crackscatter.population import point_segment_distance
 from validation.dense_media import UNIT
@@ -30,6 +32,11 @@ FOLDER = Path(__file__).parent / 'results' / 'envelopes'
 LENGTH, DENSITY = 2.0, 0.1
 RADIUS, CLEAR = 40.0, 1.5                   # クラックを置く領域の半径と，震源のまわりに置かない半径
 CASES = {'dry': Dry(), 'liquid': KawaharaYamashita()}
+# 包絡線を並べて比べるためだけに計算する中身（validation.envelope_compare）．二段階，一段階の方法の試験は CASES の 2 通りで
+# 行ったので，CASES には加えない．ガス入りは，開口にばねが働く条件（その場の圧縮だけ．C = 1）で，一段階の方法のモデルが
+# 仮定するガス入り（validation.one_stage.FILLINGS）と同じである
+EXTRA_CASES = {'gas': FluidFilled(Fluid(1.0, 1e-3), aspect=1.0, flow=False)}
+FILLINGS = {**CASES, **EXTRA_CASES}
 SEEDS = (1, 2, 3, 4, 5, 6)
 RINGS = {6.0: 48, 12.0: 72, 18.0: 96, 24.0: 120}                    # 観測点を並べる円の半径と点数
 SOURCES = {'explosion': LineMoment(0.0, 0.0),                       # P波だけを出す
@@ -50,7 +57,7 @@ NEAR_SEEDS = (4, 5, 6)                      # その 4 点を置く配置．配�
 def layout(case, seed):
     """クラックの配置．領域の外や震源のすぐ近くに置かれたものは除く．"""
     inside = lambda x, z: float(CLEAR < np.hypot(x, z) < RADIUS)
-    drawn = random_cracks(Family(DENSITY * np.pi / 4, LENGTH, CASES[case]), (-RADIUS, RADIUS, -RADIUS, RADIUS),
+    drawn = random_cracks(Family(DENSITY * np.pi / 4, LENGTH, FILLINGS[case]), (-RADIUS, RADIUS, -RADIUS, RADIUS),
                           seed, weight=inside)
     keep = (np.hypot(drawn.x, drawn.z) > CLEAR) & (np.hypot(drawn.x, drawn.z) < RADIUS)
     return CrackSet(drawn.x[keep], drawn.z[keep], drawn.angle[keep], drawn.half_length[keep], drawn.filling,
@@ -89,9 +96,9 @@ def _one_frequency(args):
     return field.incident(x, z), field.scattered(x, z)
 
 
-def run(workers):
+def run(workers, cases=('liquid', 'dry')):
     FOLDER.mkdir(parents=True, exist_ok=True)
-    for case in ('liquid', 'dry'):
+    for case in cases:
         for seed in SEEDS:
             path = FOLDER / f'{case}_{seed}.npz'
             if path.exists():
@@ -285,5 +292,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('command', choices=('run', 'show'))
     parser.add_argument('--workers', type=int, default=3)
+    parser.add_argument('--case', choices=tuple(FILLINGS), action='append',
+                        help='run で計算する中身（繰り返し指定できる）．省くと liquid と dry')
     args = parser.parse_args()
-    run(args.workers) if args.command == 'run' else show()
+    run(args.workers, tuple(args.case or ('liquid', 'dry'))) if args.command == 'run' else show()

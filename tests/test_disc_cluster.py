@@ -1,3 +1,6 @@
+import contextlib
+import csv
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -85,11 +88,23 @@ class ClusterTest(unittest.TestCase):
         dry, liquid = dc.build(8, 'dry'), dc.build(8, 'liquid')
         self.assertEqual(len(np.unique(dry.cells)), len(dry.cells))
         self.assertGreater(len(dry.cells), len(liquid.cells) * 0.9)
+        self.assertLess(len(dc.build(8, 'dry', 0.9).cells), 0.9 * len(dry.cells))        # 半径を変えた計算
+        self.assertEqual(dc.grid_path((8, 'dry', 0.9)).name, 'grid_8_dry_0.9.npz')
         rough = dc.build(6, 'gaussian')
+        weaker = dc.build(6, 'gaussian', 0.5 * dc.MEDIA['gaussian']['strength'])
+        self.assertLess(weaker.shear.max() / weaker.shear.min(), rough.shear.max() / rough.shear.min())
         np.testing.assert_allclose(rough.lame, rough.shear, rtol=1e-6)                  # P波と S波の速度の比は √3 のまま
         self.assertGreater(rough.density.min(), 0.5)
         self.assertEqual(float(rough.density[0, 0, 0]), 1.0)
         self.assertGreater(rough.shear.max() / rough.shear.min(), 1.5)
+
+    def test_accuracy_on_a_small_cluster(self):
+        """クラック 3 枚で，エネルギーの釣り合いが 1 になり，展開の次数と積分点を増やした解との差が小さい．"""
+        with mock.patch.multiple(dc, COUNT=3, SPHERE=1.8, CHECKED=(2.0,)), contextlib.redirect_stdout(io.StringIO()):
+            (omega, balance, change), = dc.accuracy()
+        self.assertEqual(omega, 2.0)
+        np.testing.assert_allclose(balance, 1.0, atol=1e-4)
+        self.assertLess(max(change), 1e-4)
 
     def test_two_methods_agree_on_a_small_cluster(self):
         """小さい設定（クラック 3 枚，周期の長い波，半径あたり 6 格子）で，差分法の波形が境界積分法の波形に合う．
@@ -97,7 +112,7 @@ class ClusterTest(unittest.TestCase):
         クラックどうしの相互作用を消した解（1 枚ずつの散乱の和）は，差分法の波形に合わない．
         """
         small = dict(COUNT=3, SPHERE=1.8, DISTANCE=3.5, SNAP=0.5, HALF=4.0, END=18.0, DAMPING=1 / 6, PERIOD=36.0,
-                     PEAK=1.0, DELAY=6.4, TOP=3.5, SIZES=(6,), SPREADS=(0, 6))
+                     PEAK=1.0, DELAY=6.4, TOP=3.5, SIZES=(6,), SPREADS=(0, 6), SHOWN=6, CODA=(13.0, 17.0))
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(dc, 'FOLDER', Path(folder)), \
                 mock.patch.multiple(dc, **small):
             centres, normals = dc.discs()
@@ -115,19 +130,39 @@ class ClusterTest(unittest.TestCase):
             # 震源を 1 点にした解と，27 個に分けた解の違いは小さい
             point, spread = dc.exact_tones('dry', 0), dc.exact_tones('dry', 6)
             self.assertLess(np.abs(point - spread).max() / np.abs(point).max(), 0.1)
-            # 相互作用を消した解
+            # 相互作用を入れない解．行列の相互作用の部分を 0 にして解いたものと同じになる
             where, force = dc.sources(6)
             alone = []
             for w in omega:
                 system = dm.Coupled(centres, normals, *dc.UNIT.wavenumbers(w))
                 system.coupling[:] = 0
                 alone.append(system.radiate(system.solve(system.load(where, force)), dc.receivers()))
+            single = dc.separate(6)
+            np.testing.assert_allclose(single['dry'] - dc.exact_tones('none', 6), -1j * omega[:, None, None] * np.array(alone),
+                                       atol=1e-9 * np.abs(single['dry']).max())
             base, run = np.load(dc.grid_path((6, 'none'))), np.load(dc.grid_path((6, 'dry')))
             when = base['time']
             seen = run['seen'].astype(float) - base['seen']
-            separate = dc.from_tones(dc.shaped(-1j * omega[:, None, None] * np.array(alone), when, base['series']), when)
+            separate = dc.from_tones(dc.shaped(single['dry'] - dc.exact_tones('none', 6), when, base['series']), when)
             self.assertGreater(dc.misfit(seen, separate), 0.2)
             self.assertLess(dc.compare(6, 'dry')[1], 0.15)
+            # 表と，図に使う波形と包絡線の書き出し
+            with mock.patch.object(dc, 'RESULTS', Path(folder)), contextlib.redirect_stdout(io.StringIO()):
+                dc.table()
+            read = lambda name: list(csv.DictReader(io.StringIO((Path(folder) / name).read_text())))
+            self.assertEqual([r['medium'] for r in read('disc_cluster.csv')], ['dry', 'gas', 'liquid'])
+            self.assertEqual(len(read('disc_cluster_summary.csv')), 2 * 3 * 4)             # 方法 2 × 中身 3 × 帯域 4
+            wave, cover = read('disc_cluster_waveform.csv'), read('disc_cluster_envelope.csv')
+            self.assertEqual(len(wave), int(round(dc.END / dc.SAMPLE)) + 1)
+            for key in ('none_exact6_axis_radial', 'dry_exact6_side_across', 'liquid_grid6_side_radial'):
+                self.assertIn(key, wave[0])
+            for key in ('none_grid6_all', 'gas_exact6_low', 'liquid_grid6_high'):
+                self.assertIn(key, cover[0])
+            self.assertAlmostEqual(max(float(r['none_exact6_all']) for r in cover), 1.0, delta=1e-3)
+            # 母岩だけなら，力の向きの観測点の動径成分（P波）と，垂直な向きの観測点の横の成分（S波）が大きい
+            peak = lambda key: max(abs(float(r[key])) for r in wave)
+            self.assertGreater(peak('none_exact6_side_across'), 5 * peak('none_exact6_side_radial'))
+            self.assertGreater(peak('none_exact6_axis_radial'), 5 * peak('none_exact6_axis_across'))
 
 
 if __name__ == '__main__':

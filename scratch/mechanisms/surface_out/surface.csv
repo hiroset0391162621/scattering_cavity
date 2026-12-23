@@ -1,0 +1,634 @@
+kind,first,second,band,component,distance,start,end,pairs,dvv_mean,dvv_std,dvv_joint,dvv_jack,loss_mean,loss_std,loss_joint,loss_unstretched_joint,loss_band_only,ratio_mean,ratio_std,value,note
+ballistic,plain,base,low,vertical,4,-0.385567,17.6144,18,-0.0745933,0.0914894,-0.091018,0.027753,0.018713,0.0183711,0.179206,nan,nan,0.855517,0.222236,4.96443,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,vertical,8,4.57887,22.5789,18,-0.0711345,0.054066,-0.0685828,0.0132753,0.0203932,0.0215243,0.292153,nan,nan,0.81692,0.327269,9.92887,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,vertical,12,9.5433,27.5433,18,-0.0672754,0.0371752,-0.063958,0.00875944,0.0416281,0.0478832,0.262981,nan,nan,0.465652,0.119455,14.8933,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,vertical,16,14.5077,32.5077,18,-0.069138,0.0270871,-0.0667705,0.00402212,0.0737321,0.112183,0.250786,nan,nan,0.40945,0.160982,19.8577,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,vertical,20,19.4722,37.4722,18,-0.0663828,0.023902,-0.0622966,0.00596596,0.0641929,0.0730394,0.330468,nan,nan,0.292923,0.103702,24.8222,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,vertical,24,24.4366,42.4366,18,-0.0343937,0.0562705,-0.0625676,0.00793974,0.106614,0.12613,0.500299,nan,nan,0.199649,0.08083,29.7866,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,vertical,28,29.401,47.401,16,-0.0450505,0.0456054,-0.0692253,0.00539387,0.0733877,0.0839463,0.433162,nan,nan,0.1627,0.0524447,34.751,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,vertical,32,34.3655,52.3655,14,-0.00884782,0.0569312,0.0775433,0.00829,0.0658396,0.0479175,0.582511,nan,nan,0.124681,0.0558603,39.7155,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,4,0.111531,18.1115,18,-0.00221316,0.0349947,-0.00308955,0.00736221,0.00935994,0.00771441,0.0443624,nan,nan,1.08315,0.140932,5.46153,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,8,5.30996,23.31,18,-0.00946183,0.0223773,-0.0154475,0.00599458,0.00608762,0.00527857,0.0332067,nan,nan,0.943905,0.0985288,10.66,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,12,10.5609,28.5609,18,-0.0151913,0.0167905,-0.00923319,0.00394298,0.0411831,0.0317857,0.0880414,nan,nan,0.931913,0.251037,15.9109,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,16,15.9285,33.9285,18,-0.0123436,0.0153042,-0.0111369,0.00315208,0.056331,0.0758248,0.0877026,nan,nan,0.875017,0.287564,21.2785,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,20,21.1212,39.1212,18,-0.0163665,0.00886591,-0.0184684,0.00480617,0.0478147,0.0823078,0.111599,nan,nan,0.954902,0.276895,26.4712,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,24,26.4247,44.4247,18,-0.0162777,0.00716067,-0.0123991,0.00216152,0.171809,0.253908,0.167727,nan,nan,1.09964,0.461486,31.7747,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,28,31.9856,49.9856,16,-0.00948328,0.0102314,-0.00861082,0.00132963,0.069839,0.0700774,0.154151,nan,nan,1.06914,0.350177,37.3356,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,vertical,32,37.3496,55.3496,14,-0.0155917,0.0140441,-0.011869,0.00437827,0.0761275,0.0743681,0.260666,nan,nan,1.20084,0.555248,42.6996,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,4,-0.646952,17.353,18,-0.0112188,0.028106,-0.0156759,0.00888724,0.0022551,0.0028723,0.0179063,nan,nan,1.05992,0.0728718,4.70305,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,8,4.06943,22.0694,18,-0.0105679,0.0211184,-0.00621194,0.00552478,0.00825815,0.00698674,0.0254192,nan,nan,1.01881,0.126837,9.41943,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,12,8.71668,26.7167,18,-0.0061359,0.0113555,-0.0062985,0.00332086,0.00553959,0.00478084,0.0294957,nan,nan,0.97796,0.127002,14.0667,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,16,13.2969,31.2969,18,-0.0124104,0.0104461,-0.0121915,0.00466316,0.024725,0.0308345,0.0665767,nan,nan,1.00812,0.24381,18.6469,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,20,18.0414,36.0414,18,-0.0085422,0.00915831,-0.00996011,0.00255903,0.0442621,0.0561403,0.0696951,nan,nan,1.01666,0.252242,23.3914,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,24,22.5683,40.5683,18,-0.00821023,0.00750384,-0.00793405,0.00198345,0.0268244,0.0416569,0.0704155,nan,nan,1.01767,0.258588,27.9183,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,28,27.1467,45.1467,16,-0.00828549,0.00421768,-0.00818368,0.000737116,0.029827,0.0533052,0.0518585,nan,nan,0.96466,0.240951,32.4967,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,low,vertical,32,31.7345,49.7345,14,-0.00664804,0.0082289,-0.00773009,0.00128919,0.0448561,0.0914616,0.0791996,nan,nan,0.981094,0.244254,37.0845,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,4,-0.385567,17.6144,18,-0.0330549,0.108522,-0.0221726,0.0196767,0.0703702,0.0927006,0.198546,nan,nan,1.42329,0.399705,4.96443,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,8,4.57887,22.5789,18,0.0043182,0.140144,-0.0104332,0.0296341,0.131266,0.148435,0.608009,nan,nan,1.07081,0.401404,9.92887,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,12,9.5433,27.5433,18,-0.0602365,0.0917738,-0.0832552,0.0113516,0.132325,0.162338,0.533268,nan,nan,1.25298,0.440412,14.8933,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,16,14.5077,32.5077,18,-0.0292555,0.067686,-0.0518596,0.0240899,0.128862,0.0798777,0.692459,nan,nan,0.755823,0.301579,19.8577,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,20,19.4722,37.4722,18,-0.00151073,0.078939,-0.0772456,0.189245,0.184892,0.199182,0.777108,nan,nan,0.579956,0.222851,24.8222,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,24,24.4366,42.4366,18,-0.016209,0.0633723,-0.0797458,0.00774951,0.13298,0.110657,0.627901,nan,nan,0.512734,0.2345,29.7866,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,28,29.401,47.401,16,0.0190528,0.0423216,0.0438474,0.0218295,0.132825,0.121783,0.814469,nan,nan,0.313366,0.107514,34.751,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,low,horizontal,32,34.3655,52.3655,14,0.0217934,0.0380984,0.0485604,0.00952057,0.238087,0.169194,0.586745,nan,nan,0.270928,0.13305,39.7155,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,4,0.111531,18.1115,18,-0.0223296,0.053932,-0.00981046,0.00707588,0.0279425,0.0484874,0.0593287,nan,nan,0.989024,0.228839,5.46153,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,8,5.30996,23.31,18,-0.0118327,0.0530278,-0.0131362,0.00666022,0.0655403,0.121532,0.152612,nan,nan,1.07485,0.447228,10.66,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,12,10.5609,28.5609,18,0.0107437,0.0569899,-0.010767,0.00763835,0.122187,0.182297,0.196987,nan,nan,0.937352,0.347585,15.9109,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,16,15.9285,33.9285,18,-0.0185703,0.027623,-0.00701354,0.0124466,0.0956292,0.129733,0.227363,nan,nan,1.06924,0.383601,21.2785,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,20,21.1212,39.1212,18,-0.0153301,0.0228071,-0.0146492,0.00916248,0.0996252,0.0947645,0.379462,nan,nan,0.907128,0.31037,26.4712,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,24,26.4247,44.4247,18,-0.0059588,0.0336731,-0.0106631,0.00185579,0.117806,0.141868,0.189205,nan,nan,0.936719,0.299276,31.7747,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,28,31.9856,49.9856,16,-0.00212131,0.0276118,-0.0134709,0.00504103,0.0954841,0.0820756,0.412833,nan,nan,1.05445,0.407784,37.3356,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,low,horizontal,32,37.3496,55.3496,14,-0.00495832,0.0154597,-0.00841296,0.00214285,0.171089,0.135446,0.266288,nan,nan,0.926854,0.34412,42.6996,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+window,base,added,low,vertical,12,8,16,18,-0.0218003,0.0191025,-0.012046,0.00372513,0.0618324,0.0858129,0.032491,0.0456397,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,12,16,24,18,-0.013767,0.0143382,-0.00840607,0.00332605,0.0677238,0.118732,0.0676985,0.0831392,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,12,24,32,18,-0.010751,0.0242546,-0.00182859,0.0049595,0.312873,0.421907,0.228544,0.229649,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,12,32,40,18,-0.00692312,0.0245934,-0.00211973,0.00644866,0.489391,0.575998,0.448321,0.450116,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,12,40,48,18,-0.00877935,0.0189695,-0.00469939,0.00432373,0.374719,0.326985,0.385224,0.400003,nan,nan,nan,nan,
+window,base,added,low,vertical,12,48,56,18,0.00111084,0.0235428,-0.00404355,0.00246283,0.53085,0.55178,0.404381,0.418986,nan,nan,nan,nan,
+coda,base,added,low,vertical,12,35.91,56,18,-0.00334993,0.0165668,-0.00371205,0.00337909,0.410807,0.269011,0.427883,0.437461,0.000265639,nan,nan,nan,
+window,base,added,low,vertical,18,8,16,18,-0.0260885,0.0208969,-0.0169981,0.00805497,0.151658,0.283508,0.0878482,0.11099,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,18,16,24,18,-0.0160644,0.0194297,-0.0125943,0.00611377,0.129112,0.207862,0.100362,0.135222,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,18,24,32,18,-0.0110551,0.0153795,-0.00684605,0.00638347,0.12264,0.171275,0.130114,0.149572,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,18,32,40,18,-0.0114056,0.0193453,0.000437656,0.00586738,0.350451,0.485396,0.227829,0.227945,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,18,40,48,18,0.00334134,0.0209271,0.00182346,0.00804413,0.448284,0.456127,0.412701,0.414844,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,18,48,56,18,0.00558622,0.0220591,0.00378461,0.00725394,0.579695,0.47277,0.489762,0.499834,nan,nan,nan,nan,
+coda,base,added,low,vertical,18,43.73,56,18,0.00477233,0.0204448,0.00386286,0.00749134,0.550514,0.356392,0.485253,0.496193,0.000411846,nan,nan,nan,
+window,base,added,low,vertical,24,8,16,18,-0.0268329,0.0314945,-0.0506,0,0.37652,0.349741,0.423694,0.836944,nan,nan,nan,nan,直達波を含む，探索範囲の端
+window,base,added,low,vertical,24,16,24,18,-0.0275124,0.0214666,-0.0314412,0.00477403,0.171274,0.191823,0.194825,0.405657,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,24,24,32,18,-0.0154516,0.0126565,-0.0157438,0.00235521,0.0897832,0.144944,0.161402,0.261563,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,24,32,40,18,-0.0151926,0.00837837,-0.0110892,0.00163798,0.133741,0.181372,0.141915,0.224867,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,24,40,48,18,-0.00640975,0.0219681,-0.00840019,0.00462626,0.445441,0.507578,0.275013,0.331793,nan,nan,nan,nan,直達波を含む
+window,base,added,low,vertical,24,48,56,18,-0.00941673,0.0288491,-0.0165358,0.0185152,0.737343,0.557166,0.781976,0.843452,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,12,8,16,18,-0.00803803,0.0118392,-0.0069918,0.00288094,0.0160856,0.027039,0.0220658,0.027235,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,12,16,24,18,-0.00400221,0.00887042,-0.00461329,0.00278728,0.0177659,0.0244005,0.0299782,0.0342235,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,12,24,32,18,0.000637202,0.0112313,-0.00185718,0.00183227,0.0991837,0.109177,0.122202,0.123409,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,12,32,40,18,-0.0105972,0.025857,-0.0117685,0.00552951,0.496647,0.439877,0.392344,0.458304,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,12,40,48,18,-0.0196867,0.0192042,-0.0129836,0.00493953,0.370235,0.378903,0.387875,0.500036,nan,nan,nan,nan,
+window,base_free,added_free,low,vertical,12,48,56,18,-0.00696412,0.0243573,-0.0104515,0.00300471,0.602606,0.560329,0.541229,0.623724,nan,nan,nan,nan,
+coda,base_free,added_free,low,vertical,12,34.07,56,18,-0.0151709,0.0155238,-0.0122171,0.00407637,0.437209,0.282442,0.436121,0.525554,0.00521619,nan,nan,nan,
+window,base_free,added_free,low,vertical,18,8,16,18,-0.0125562,0.0108393,-0.0124054,0.00366164,0.0128275,0.0135113,0.0192973,0.0362842,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,18,16,24,18,-0.010199,0.0095024,-0.0103583,0.00292777,0.0200818,0.0226513,0.0303556,0.0522188,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,18,24,32,18,-0.00886786,0.0104117,-0.010372,0.0028282,0.0597647,0.0728982,0.0851704,0.133352,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,18,32,40,18,-0.0162958,0.0141088,-0.0178238,0.00330407,0.254803,0.247572,0.201605,0.385824,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,18,40,48,18,-0.0115909,0.0214939,-0.0176515,0.00423096,0.37996,0.456369,0.268247,0.500292,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,18,48,56,18,-0.0131804,0.0238015,-0.0193231,0.00506373,0.505573,0.464349,0.362676,0.726789,nan,nan,nan,nan,
+coda,base_free,added_free,low,vertical,18,41.01,56,18,-0.0144947,0.0159396,-0.0182097,0.00443792,0.400439,0.315227,0.307985,0.596791,0.00970081,nan,nan,nan,
+window,base_free,added_free,low,vertical,24,8,16,18,-0.00644692,0.0113518,-0.00688708,0.00316425,0.0119585,0.0152904,0.0571869,0.0600016,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,24,16,24,18,-0.00745053,0.00651425,-0.00658688,0.00195974,0.0130686,0.0255271,0.0290527,0.040872,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,24,24,32,18,-0.00722804,0.00655744,-0.00725067,0.00169096,0.0192731,0.0426093,0.0340455,0.0573013,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,24,32,40,18,-0.00749696,0.00834006,-0.00726337,0.00200317,0.0770181,0.115461,0.108838,0.139263,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,24,40,48,18,-0.00354918,0.0200661,-0.00958439,0.00406946,0.455422,0.436168,0.475854,0.543516,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,vertical,24,48,56,18,0.0010284,0.0198531,-0.00901367,0.00462105,0.513527,0.515827,0.328521,0.409394,nan,nan,nan,nan,
+coda,base_free,added_free,low,vertical,24,47.92,56,18,0.00106719,0.0198828,-0.00898533,0.00464116,0.515194,0.51642,0.330045,0.409963,0.00159218,nan,nan,nan,
+window,base,added,low,horizontal,12,8,16,18,-0.00662889,0.0338148,-0.0132263,0.00808229,0.269688,0.471976,0.121691,0.135103,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,12,16,24,18,-0.000587086,0.0269801,-0.00945454,0.00588355,0.267679,0.43428,0.172567,0.189051,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,12,24,32,18,-0.00704488,0.0257685,-0.00406135,0.0083904,0.379616,0.539644,0.35517,0.359997,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,12,32,40,18,-0.0103003,0.0278488,0.00123595,0.0090019,0.617047,0.578122,0.547292,0.54778,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,12,40,48,18,0.00511954,0.0207257,0.00402981,0.0069702,0.417359,0.451642,0.494195,0.502833,nan,nan,nan,nan,
+window,base,added,low,horizontal,12,48,56,18,0.00577561,0.0259909,-0.0050747,0.00858326,0.678015,0.573037,0.602143,0.621293,nan,nan,nan,nan,
+coda,base,added,low,horizontal,12,35.91,56,18,-0.000170085,0.0231458,-0.000595225,0.00756329,0.537014,0.390987,0.565539,0.565736,7.98654e-06,nan,nan,nan,
+window,base,added,low,horizontal,18,8,16,18,-0.0180808,0.0318634,-0.0240362,0.0129703,0.249315,0.351812,0.210094,0.260649,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,18,16,24,18,-0.00931742,0.0280189,-0.0187739,0.00699735,0.298596,0.46717,0.183587,0.255536,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,18,24,32,18,-0.00887457,0.0196273,-0.0160116,0.00494419,0.208614,0.18739,0.204987,0.296221,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,18,32,40,18,-0.00777906,0.0214623,-0.0133308,0.00437159,0.323168,0.379045,0.330937,0.413025,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,18,40,48,18,-0.00266378,0.0280915,-0.00108772,0.0122579,0.718037,0.50435,0.759706,0.760015,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,18,48,56,18,0.0023548,0.0295373,-0.00111333,0.00643042,0.776758,0.633651,0.735938,0.736508,nan,nan,nan,nan,
+coda,base,added,low,horizontal,18,43.73,56,18,-0.00570219,0.0283094,-0.000786426,0.0074037,0.774625,0.535306,0.767033,0.76727,1.88085e-05,nan,nan,nan,
+window,base,added,low,horizontal,24,8,16,18,-0.0206994,0.0275206,-0.0277588,0.00731383,0.29209,0.389221,0.110653,0.180752,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,24,16,24,18,-0.0187994,0.0263418,-0.0207396,0.00305433,0.295165,0.525884,0.133753,0.225106,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,24,24,32,18,-0.00464606,0.0235489,-0.0116844,0.00318516,0.277714,0.473424,0.145401,0.192208,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,24,32,40,18,-0.0111411,0.0209936,-0.00835898,0.00158986,0.395845,0.557055,0.18557,0.229897,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,24,40,48,18,-0.00448432,0.0246802,-0.00951607,0.00145152,0.471859,0.633179,0.209334,0.284759,nan,nan,nan,nan,直達波を含む
+window,base,added,low,horizontal,24,48,56,18,-0.00729259,0.0198946,-0.00790603,0.00269715,0.424678,0.47977,0.329211,0.385828,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,12,8,16,18,0.00140603,0.0276436,-0.00327679,0.00426704,0.115918,0.220812,0.0845492,0.0854434,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,12,16,24,18,-0.00522819,0.0266188,-0.00316862,0.00478892,0.306656,0.454827,0.215146,0.216882,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,12,24,32,18,-0.00773832,0.0290665,-0.00319892,0.00758757,0.490381,0.569673,0.415257,0.417883,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,12,32,40,18,-0.00478243,0.0291057,-0.00448886,0.00835027,0.514145,0.417079,0.396817,0.405873,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,12,40,48,18,-0.0137023,0.0255215,-0.000818184,0.00437862,0.56772,0.449058,0.368733,0.369238,nan,nan,nan,nan,
+window,base_free,added_free,low,horizontal,12,48,56,18,-0.00644922,0.0190196,-0.00508367,0.00894036,0.456003,0.335059,0.519882,0.536828,nan,nan,nan,nan,
+coda,base_free,added_free,low,horizontal,12,34.07,56,18,-0.00530445,0.02025,-0.00274032,0.00548224,0.468578,0.276444,0.411608,0.416357,0.000178808,nan,nan,nan,
+window,base_free,added_free,low,horizontal,18,8,16,18,-0.00912643,0.0244336,-0.00332341,0.00542767,0.157707,0.376182,0.0685477,0.0694842,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,18,16,24,18,-0.0150702,0.0161751,-0.00621801,0.00567065,0.220279,0.419889,0.120999,0.128624,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,18,24,32,18,-0.0100295,0.0221421,-0.00872222,0.00514715,0.264341,0.464033,0.184826,0.213543,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,18,32,40,18,-0.0114071,0.023451,-0.0082604,0.00423304,0.343457,0.472864,0.264238,0.297542,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,18,40,48,18,-0.0152451,0.0180637,-0.00688976,0.00204111,0.446792,0.435971,0.355424,0.391401,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,18,48,56,18,-0.00347111,0.0237428,-0.0103464,0.00215675,0.557738,0.469517,0.389316,0.491109,nan,nan,nan,nan,
+coda,base_free,added_free,low,horizontal,18,41.01,56,18,-0.00453291,0.0222168,-0.00901548,0.00201035,0.508014,0.414197,0.368696,0.436041,0.00198111,nan,nan,nan,
+window,base_free,added_free,low,horizontal,24,8,16,18,-0.00228677,0.0186302,-0.00999177,0.00777036,0.0442233,0.0450997,0.045189,0.0577744,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,24,16,24,18,0.00215861,0.0176352,-0.00393383,0.00363519,0.102697,0.221433,0.0695946,0.0730483,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,24,24,32,18,0.000211502,0.0196943,-0.00132203,0.00453677,0.20444,0.325813,0.20424,0.204851,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,24,32,40,18,0.00545556,0.0222577,-0.00406074,0.0049567,0.435178,0.440495,0.387674,0.395884,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,24,40,48,18,-0.00881568,0.0238209,-0.0107333,0.00649797,0.50889,0.545619,0.422877,0.498097,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,horizontal,24,48,56,18,-0.00668456,0.0173946,-0.00597939,0.0046838,0.396185,0.40733,0.402349,0.437211,nan,nan,nan,nan,
+coda,base_free,added_free,low,horizontal,24,47.92,56,18,-0.00666801,0.0174176,-0.00595524,0.00468962,0.396811,0.405141,0.40247,0.437031,0.000930731,nan,nan,nan,
+window,base,added,low,both,12,8,16,36,-0.0142146,0.0284906,-0.0123492,0.00286775,0.165225,0.353888,0.0679652,0.0810162,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,12,16,24,36,-0.00717703,0.0225872,-0.00892065,0.00300319,0.166706,0.332919,0.109113,0.125391,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,12,24,32,36,-0.00889796,0.0250915,-0.00282683,0.00470973,0.344579,0.482798,0.288784,0.291291,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,12,32,40,36,-0.00861169,0.0263258,-0.000562085,0.00532467,0.546113,0.579543,0.500395,0.500508,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,12,40,48,36,-0.00182991,0.0210474,-0.000834874,0.00374388,0.439057,0.417218,0.455627,0.456031,nan,nan,nan,nan,
+window,base,added,low,both,12,48,56,36,0.00344322,0.0249065,-0.00450099,0.0041364,0.602837,0.564449,0.50625,0.522649,nan,nan,nan,nan,
+coda,base,added,low,both,12,35.91,56,36,-0.00176001,0.0201896,-0.00233959,0.00379637,0.481103,0.341425,0.501918,0.505318,0.000112592,nan,nan,nan,
+window,base,added,low,both,18,8,16,36,-0.0220847,0.0272398,-0.0201158,0.0081087,0.198948,0.318713,0.138207,0.171751,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,18,16,24,36,-0.0126909,0.0243447,-0.0142018,0.00549964,0.207336,0.363044,0.126937,0.170617,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,18,24,32,36,-0.00996482,0.0176655,-0.00921776,0.0057811,0.152497,0.174245,0.157794,0.191446,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,18,32,40,36,-0.00959235,0.0205116,-0.00298331,0.00569611,0.328283,0.411935,0.281172,0.286064,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,18,40,48,36,0.000338781,0.024951,0.00134556,0.00650029,0.585005,0.496441,0.49855,0.499543,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,18,48,56,36,0.00397051,0.0261178,0.00279085,0.00610087,0.685975,0.558428,0.563406,0.56835,nan,nan,nan,nan,
+coda,base,added,low,both,18,43.73,56,36,-0.000464931,0.0252415,0.00303573,0.00623729,0.666219,0.453628,0.565365,0.571148,0.000263588,nan,nan,nan,
+window,base,added,low,both,24,8,16,36,-0.0237662,0.0297329,-0.033062,0.00797405,0.345872,0.381877,0.157908,0.254709,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,24,16,24,36,-0.0231559,0.0244199,-0.0245543,0.00313252,0.23759,0.396715,0.162139,0.291383,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,24,24,32,36,-0.0100488,0.0196611,-0.0140625,0.00163205,0.185966,0.368197,0.155556,0.229932,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,24,32,40,36,-0.0131668,0.0161111,-0.0100264,0.00109416,0.267077,0.432602,0.161094,0.227271,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,24,40,48,36,-0.00544703,0.0233834,-0.00894877,0.00239124,0.456434,0.574358,0.247313,0.312542,nan,nan,nan,nan,直達波を含む
+window,base,added,low,both,24,48,56,36,-0.00835466,0.0248025,-0.00924718,0.00325806,0.609333,0.539237,0.54307,0.592879,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,12,8,16,36,-0.003316,0.0217822,-0.00635105,0.00263744,0.0673866,0.17204,0.0337278,0.0378242,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,12,16,24,36,-0.0046152,0.0198494,-0.00456764,0.00258174,0.161464,0.352496,0.0580732,0.0621627,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,12,24,32,36,-0.00355056,0.0224285,-0.00223835,0.00211467,0.295848,0.453029,0.224395,0.225993,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,12,32,40,36,-0.00768983,0.0276824,-0.00849502,0.00573232,0.507825,0.434776,0.403544,0.436591,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,12,40,48,36,-0.0166945,0.0227822,-0.00670409,0.00457154,0.468723,0.43314,0.407414,0.438113,nan,nan,nan,nan,
+window,base_free,added_free,low,both,12,48,56,36,-0.00670667,0.0218536,-0.00778123,0.00557721,0.525838,0.461784,0.550619,0.59115,nan,nan,nan,nan,
+coda,base_free,added_free,low,both,12,34.07,56,36,-0.0102377,0.0187046,-0.00749048,0.00478683,0.449427,0.290433,0.442724,0.476341,0.0016165,nan,nan,nan,
+window,base_free,added_free,low,both,18,8,16,36,-0.0108413,0.0189786,-0.0106218,0.00353026,0.0828271,0.276848,0.0324747,0.0444106,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,18,16,24,36,-0.0126346,0.0134869,-0.00977612,0.00310301,0.115567,0.306905,0.0441717,0.0635396,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,18,24,32,36,-0.00944867,0.0173111,-0.0101085,0.00278481,0.161045,0.347471,0.105567,0.149835,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,18,32,40,36,-0.0138514,0.0195058,-0.0148812,0.00231653,0.297599,0.359006,0.234353,0.354397,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,18,40,48,36,-0.013418,0.0199369,-0.0139961,0.00269404,0.400422,0.418641,0.334981,0.47335,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,18,48,56,36,-0.00832576,0.0242628,-0.0161744,0.00295707,0.543289,0.453155,0.398284,0.64153,nan,nan,nan,nan,
+coda,base_free,added_free,low,both,18,41.01,56,36,-0.00951378,0.0199659,-0.0149963,0.0025784,0.449076,0.33881,0.358044,0.543216,0.00628942,nan,nan,nan,
+window,base_free,added_free,low,both,24,8,16,36,-0.00436685,0.015566,-0.00941398,0.00649754,0.0278069,0.036512,0.0494433,0.0585388,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,24,16,24,36,-0.00264596,0.0141351,-0.00569202,0.00189143,0.0606826,0.167396,0.0442188,0.052583,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,24,24,32,36,-0.00350827,0.0151417,-0.00654567,0.00194205,0.120832,0.243608,0.0621231,0.0805283,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,24,32,40,36,-0.0010207,0.0180118,-0.0067805,0.00195934,0.26491,0.378271,0.15768,0.183557,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,24,40,48,36,-0.00618243,0.0221805,-0.00998619,0.00218794,0.484497,0.493859,0.45458,0.524998,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,low,both,24,48,56,36,-0.00282808,0.0190586,-0.00806687,0.0028436,0.456601,0.46133,0.355759,0.420107,nan,nan,nan,nan,
+coda,base_free,added_free,low,both,24,47.92,56,36,-0.00280041,0.0190868,-0.00803422,0.00284822,0.45763,0.461076,0.356808,0.420392,0.0014439,nan,nan,nan,
+amplitude,plain,base,low,vertical,4,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.821724,0.298493,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,low,vertical,8,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.759043,0.375116,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,low,vertical,12,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.452918,0.241217,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,low,vertical,16,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.385309,0.366795,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,low,vertical,20,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.278556,0.398077,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,low,vertical,24,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.190678,0.379858,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,low,vertical,28,nan,nan,16,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.156487,0.323075,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,low,vertical,32,nan,nan,14,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.118592,0.408118,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+attenuation_length,plain,base,low,vertical,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,6.89506,ln(振幅の比) の距離への傾きから求めた l（エネルギーの減衰の長さ）
+amplitude,plain,added,low,vertical,4,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.881805,0.297082,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,low,vertical,8,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.712418,0.338127,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,low,vertical,12,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.407834,0.417592,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,low,vertical,16,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.316559,0.629251,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,low,vertical,20,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.255585,0.533846,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,low,vertical,24,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.194102,0.500642,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,low,vertical,28,nan,nan,16,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.158328,0.48596,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,low,vertical,32,nan,nan,14,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.126004,0.518921,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+attenuation_length,plain,added,low,vertical,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,7.1244,ln(振幅の比) の距離への傾きから求めた l（エネルギーの減衰の長さ）
+predicted_rayleigh,base,added,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0185233,加えたクラック．深さごとの平均的な波の速度変化 × 一様な半無限体のレイリー波の感度
+predicted_layer_P,base,added,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0293295,深さ 0.5–5 の平均
+predicted_layer_S,base,added,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0265138,深さ 0.5–5 の平均
+predicted_rayleigh,plain,base,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0645218,base のクラック（地表だけとの比較）．深さごとの平均的な波の速度変化 × 一様な半無限体のレイリー波の感度
+predicted_layer_P,plain,base,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0858266,深さ 0.5–5 の平均
+predicted_layer_S,plain,base,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0784847,深さ 0.5–5 の平均
+predicted_rayleigh_path,base,added,low,,12,nan,nan,18,nan,0.00632398,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0109751,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,low,,12,nan,nan,18,nan,0.0175704,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0575098,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,base,added,low,,18,nan,nan,18,nan,0.00455115,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0131005,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,low,,18,nan,nan,18,nan,0.00984457,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0596325,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,base,added,low,,24,nan,nan,18,nan,0.00401071,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0128784,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,low,,24,nan,nan,18,nan,0.00719414,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0620618,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+mean_free_path_P,,,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,4.23967,全空間で密度 0.1 のときの平均自由行程（coherent_wave）．レイリー波の減衰の長さと同じものではない
+mean_free_path_S,,,low,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,4.39178,全空間で密度 0.1 のときの平均自由行程（coherent_wave）．レイリー波の減衰の長さと同じものではない
+ballistic,plain,base,middle,vertical,4,1.36483,10.3648,18,-0.0198471,0.0524246,-0.0155451,0.0119281,0.0133593,0.0176271,0.157596,nan,nan,0.916756,0.180104,4.96483,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,vertical,8,6.32966,15.3297,18,-0.0299535,0.0364419,-0.0183688,0.00623738,0.0250434,0.0300992,0.310987,nan,nan,0.73398,0.189504,9.92966,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,vertical,12,11.2945,20.2945,18,-0.028528,0.0301625,-0.0195164,0.00518882,0.0190043,0.0154366,0.417793,nan,nan,0.57292,0.142635,14.8945,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,vertical,16,16.2593,25.2593,18,-0.028433,0.0218406,-0.0242308,0.00393635,0.0288913,0.0185428,0.464247,nan,nan,0.511718,0.130129,19.8593,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,vertical,20,21.2242,30.2242,18,-0.0286077,0.0135807,-0.0254955,0.00237394,0.043875,0.0369655,0.338132,nan,nan,0.398937,0.110293,24.8242,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,vertical,24,26.189,35.189,18,-0.0153799,0.0243363,-0.0240706,0.00190307,0.0431502,0.0192434,0.356045,nan,nan,0.338834,0.0974799,29.789,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,vertical,28,31.1538,40.1538,16,-0.00949254,0.0260893,-0.023749,0.00105698,0.0644609,0.0433438,0.335539,nan,nan,0.295721,0.0805815,34.7538,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,vertical,32,36.1186,45.1186,14,0.000938094,0.0274048,-0.0235709,0.00095526,0.0540285,0.0318499,0.302031,nan,nan,0.253189,0.0658924,39.7186,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,4,1.44323,10.4432,18,-0.00040339,0.0324639,-0.00170639,0.00532215,0.0210151,0.0419436,0.0685334,nan,nan,1.01792,0.194593,5.04323,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,8,6.51547,15.5155,18,-0.00353487,0.011489,-0.00336356,0.00225208,0.0143389,0.0255513,0.0547975,nan,nan,0.982047,0.182787,10.1155,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,12,11.591,20.591,18,-0.0027898,0.0107383,-0.00351525,0.00190168,0.0123098,0.0127359,0.0847799,nan,nan,0.998151,0.225191,15.191,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,16,16.7525,25.7525,18,-0.00324821,0.00603579,-0.00307467,0.00144636,0.0116073,0.0132475,0.0719212,nan,nan,0.955459,0.273318,20.3525,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,20,21.8736,30.8736,18,-0.00361974,0.00643095,-0.00334148,0.0016832,0.0245246,0.024262,0.102532,nan,nan,0.886998,0.228069,25.4736,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,24,26.9237,35.9237,18,-0.00527375,0.00535426,-0.00462674,0.00118002,0.0209698,0.0236342,0.112158,nan,nan,0.848784,0.211693,30.5237,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,28,31.9993,40.9993,16,-0.00387163,0.00638572,-0.00453835,0.00162767,0.0529324,0.0965712,0.155988,nan,nan,0.903124,0.478689,35.5993,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,vertical,32,37.0774,46.0774,14,-0.00445176,0.00339267,-0.00492457,0.000586923,0.050613,0.083157,0.11307,nan,nan,0.725969,0.299291,40.6774,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,4,0.952496,9.9525,18,-0.00175801,0.0267402,-0.00126854,0.00369275,0.00588702,0.00902407,0.0292104,nan,nan,1.00485,0.0934139,4.5525,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,8,5.53534,14.5353,18,0.0031725,0.0107693,-0.000961178,0.0027067,0.00971073,0.0186443,0.0388106,nan,nan,0.989896,0.216118,9.13534,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,12,10.1315,19.1315,18,0.00323555,0.00717449,0.000707188,0.00238213,0.00779695,0.00664908,0.0709932,nan,nan,0.942499,0.234025,13.7315,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,16,14.6753,23.6753,18,0.00298928,0.00569963,0.00190447,0.00140819,0.0200578,0.0325024,0.0598268,nan,nan,0.971773,0.273177,18.2753,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,20,19.1902,28.1902,18,0.00445769,0.00924919,0.000181098,0.00176148,0.0366097,0.0739541,0.0963628,nan,nan,0.891949,0.219648,22.7902,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,24,23.7371,32.7371,18,0.00285774,0.00414061,0.000375727,0.000590105,0.0198959,0.0253671,0.05214,nan,nan,0.908033,0.265637,27.3371,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,28,28.2791,37.2791,16,0.00357048,0.00540826,0.000758102,0.00164483,0.0504056,0.102522,0.0807813,nan,nan,0.866078,0.206556,31.8791,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,middle,vertical,32,32.7959,41.7959,14,0.00264476,0.00338976,0.000924084,0.00123876,0.0410043,0.0958549,0.0511184,nan,nan,0.8806,0.143964,36.3959,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,4,1.36483,10.3648,18,0.0161833,0.109061,0.00674097,0.0326787,0.0735185,0.0671929,0.507475,nan,nan,1.42287,0.700022,4.96483,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,8,6.32966,15.3297,18,0.00506043,0.0705312,-0.00227553,0.0263193,0.0753065,0.0798973,0.751955,nan,nan,1.69145,0.563311,9.92966,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,12,11.2945,20.2945,18,0.00867014,0.0504632,-0.00106437,0.0237722,0.158088,0.143146,0.734041,nan,nan,1.46531,0.653345,14.8945,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,16,16.2593,25.2593,18,0.00359123,0.0376073,-0.0204533,0.00423365,0.175272,0.186767,0.601807,nan,nan,1.14137,0.519948,19.8593,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,20,21.2242,30.2242,18,-0.00502584,0.0360341,-0.0413462,0.0126479,0.134765,0.158185,0.750832,nan,nan,1.01766,0.454824,24.8242,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,24,26.189,35.189,18,-0.00949239,0.0275739,-0.035205,0.00613752,0.150568,0.173011,0.680106,nan,nan,0.776537,0.394284,29.789,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,28,31.1538,40.1538,16,-0.0132528,0.0280875,-0.0352003,0.00570133,0.127014,0.0969923,0.576581,nan,nan,0.690652,0.305082,34.7538,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,middle,horizontal,32,36.1186,45.1186,14,0.0104664,0.0257304,0.0381266,0.0866749,0.115391,0.109604,0.585059,nan,nan,0.5808,0.21029,39.7186,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,4,1.44323,10.4432,18,0.0167151,0.0554862,-0.00587651,0.0123092,0.048785,0.0905045,0.145227,nan,nan,1.01884,0.252143,5.04323,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,8,6.51547,15.5155,18,-0.00284044,0.0215792,-0.0054685,0.00274169,0.0665032,0.12535,0.138953,nan,nan,1.14586,0.413523,10.1155,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,12,11.591,20.591,18,0.00351719,0.0461169,-0.00373165,0.00307275,0.14742,0.148522,0.304948,nan,nan,1.07589,0.379031,15.191,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,16,16.7525,25.7525,18,-0.00304059,0.0335418,-0.00536087,0.00329091,0.207369,0.221683,0.34341,nan,nan,1.05894,0.519043,20.3525,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,20,21.8736,30.8736,18,-0.00862033,0.0167075,-0.00944557,0.0061995,0.0939973,0.101343,0.350191,nan,nan,1.16838,0.526441,25.4736,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,24,26.9237,35.9237,18,-0.00998812,0.0188222,-0.0127274,0.00517726,0.150311,0.145141,0.518174,nan,nan,1.11066,0.404944,30.5237,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,28,31.9993,40.9993,16,-0.00668042,0.0171538,-0.0074168,0.00471187,0.10919,0.115691,0.554714,nan,nan,1.15647,0.483199,35.5993,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,middle,horizontal,32,37.0774,46.0774,14,-0.00455518,0.0155894,-0.00261136,0.00593563,0.132761,0.111477,0.561477,nan,nan,0.967609,0.409093,40.6774,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+window,base,added,middle,vertical,12,8,16,18,-0.00314803,0.00950164,-0.00313346,0.00172323,0.0442673,0.0435336,0.050231,0.054595,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,12,16,24,18,-0.00267565,0.0114879,-0.0046095,0.00227488,0.125204,0.126888,0.154824,0.168385,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,12,24,32,18,-0.00134843,0.0156624,-0.00487117,0.00347333,0.43499,0.420255,0.460942,0.484651,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,12,32,40,18,-0.0040842,0.00589753,-0.00526609,0.00307998,0.306953,0.257421,0.377434,0.424076,nan,nan,nan,nan,
+window,base,added,middle,vertical,12,40,48,18,-0.00115616,0.0178232,-0.00280813,0.00201095,0.433065,0.413291,0.361285,0.382702,nan,nan,nan,nan,
+window,base,added,middle,vertical,12,48,56,18,0.00289579,0.02867,0.000890167,0.00205793,0.72397,0.407418,0.515143,0.517335,nan,nan,nan,nan,
+coda,base,added,middle,vertical,12,25.19,56,18,0.00181655,0.0182521,-0.00246418,0.00184464,0.433337,0.226121,0.434775,0.44665,9.4649e-05,nan,nan,nan,
+window,base,added,middle,vertical,18,8,16,18,-0.00282186,0.0116489,-0.00297803,0.00246577,0.0903133,0.104078,0.0897402,0.0941316,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,18,16,24,18,-0.00386092,0.00801559,-0.00360611,0.00155939,0.0696295,0.0877079,0.0806439,0.0932986,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,18,24,32,18,-0.00658878,0.00732616,-0.00596263,0.00217193,0.184883,0.167224,0.211401,0.259866,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,18,32,40,18,-0.000128241,0.0183819,-0.00279392,0.0049811,0.503784,0.395104,0.414967,0.427293,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,18,40,48,18,-0.00216673,0.0241213,-0.00205868,0.0029707,0.646937,0.485499,0.529479,0.539061,nan,nan,nan,nan,
+window,base,added,middle,vertical,18,48,56,18,0.00574864,0.0283717,-0.0506,0.0761865,0.827059,0.573916,0.734998,0.774669,nan,nan,nan,nan,，探索範囲の端
+coda,base,added,middle,vertical,18,32.94,56,18,0.00239003,0.0166395,-0.00107862,0.00331218,0.59194,0.367954,0.53787,0.539841,2.53708e-05,nan,nan,nan,
+window,base,added,middle,vertical,24,8,16,18,-0.00151457,0.0206586,-0.00647788,0.00196854,0.294313,0.337414,0.185421,0.206268,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,24,16,24,18,-0.00603707,0.00709032,-0.00755667,0.00179344,0.120474,0.131305,0.159143,0.227823,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,24,24,32,18,-0.00570324,0.00519698,-0.00515651,0.00118666,0.0596651,0.0472865,0.0817419,0.129186,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,24,32,40,18,-0.00471057,0.00618289,-0.00431971,0.00146097,0.204909,0.165116,0.243223,0.287937,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,24,40,48,18,0.00116492,0.0306921,-0.00672614,0.00404773,0.515263,0.323149,0.587304,0.670346,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,vertical,24,48,56,18,-0.0119228,0.0273007,-0.00380594,0.00262802,0.654538,0.463577,0.617805,0.650481,nan,nan,nan,nan,
+coda,base,added,middle,vertical,24,40.52,56,18,0.0100274,0.0331525,-0.0049692,0.00263425,0.591303,0.27127,0.607821,0.659104,0.000606081,nan,nan,nan,
+window,base_free,added_free,middle,vertical,12,8,16,18,0.00275457,0.00708246,0.000503486,0.00208542,0.026033,0.0275635,0.0530505,0.0531524,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,12,16,24,18,0.00281599,0.00779802,0.000661422,0.00226107,0.108685,0.101928,0.132489,0.132748,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,12,24,32,18,0.00174978,0.0251804,-0.00315775,0.000876459,0.500221,0.569125,0.225398,0.238034,nan,nan,nan,nan,
+window,base_free,added_free,middle,vertical,12,32,40,18,-0.00534025,0.014699,-0.0139432,0.00516025,0.565701,0.469848,0.556712,0.766271,nan,nan,nan,nan,
+window,base_free,added_free,middle,vertical,12,40,48,18,-0.00605146,0.0206966,0.00420325,0.00305626,0.47776,0.407387,0.493351,0.530372,nan,nan,nan,nan,
+window,base_free,added_free,middle,vertical,12,48,56,18,0.00271599,0.0315371,-0.0040121,0.00273614,0.655304,0.561473,0.592154,0.629531,nan,nan,nan,nan,
+coda,base_free,added_free,middle,vertical,12,23.73,56,18,0.00310863,0.0182098,-0.00258588,0.000949832,0.485782,0.279276,0.435275,0.444127,0.000148093,nan,nan,nan,
+window,base_free,added_free,middle,vertical,18,8,16,18,0.00118728,0.00541468,0.000608667,0.00138792,0.0149364,0.0124246,0.0265482,0.0266732,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,18,16,24,18,0.00319183,0.00655938,0.000848496,0.00143074,0.0557636,0.0534622,0.0671288,0.0677778,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,18,24,32,18,0.00111881,0.0166553,-0.00243877,0.00385112,0.3641,0.35521,0.29864,0.305401,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,18,32,40,18,-0.00135076,0.0250365,-0.0074889,0.00268065,0.580615,0.498792,0.429978,0.515686,nan,nan,nan,nan,
+window,base_free,added_free,middle,vertical,18,40,48,18,-0.00695891,0.0211084,-0.0037215,0.00180355,0.56107,0.444154,0.55869,0.586463,nan,nan,nan,nan,
+window,base_free,added_free,middle,vertical,18,48,56,18,-0.00690043,0.0171238,-0.00557884,0.00317842,0.703938,0.530691,0.590547,0.657715,nan,nan,nan,nan,
+coda,base_free,added_free,middle,vertical,18,30.54,56,18,0.00195439,0.0232521,-0.00593717,0.00187028,0.558289,0.277918,0.516796,0.580507,0.000859411,nan,nan,nan,
+window,base_free,added_free,middle,vertical,24,8,16,18,0.00506784,0.0205072,-0.0117277,0.0123497,0.282338,0.283814,0.321848,0.358133,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,24,16,24,18,0.00396626,0.00587896,0.00131763,0.000912915,0.0687778,0.101821,0.0552293,0.0569687,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,24,24,32,18,0.00280535,0.00412947,0.000307886,0.000581887,0.0502004,0.0475169,0.0495025,0.0496612,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,24,32,40,18,0.0042858,0.0171848,-0.00240531,0.00171729,0.49533,0.429738,0.385937,0.396833,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,vertical,24,40,48,18,-0.00151991,0.0267627,-0.00514747,0.0036493,0.759746,0.563093,0.58959,0.645613,nan,nan,nan,nan,
+window,base_free,added_free,middle,vertical,24,48,56,18,0.011403,0.0276921,-0.00238423,0.00228694,0.83199,0.631333,0.612558,0.627823,nan,nan,nan,nan,
+coda,base_free,added_free,middle,vertical,24,37.34,56,18,0.00294339,0.0278554,-0.00401187,0.00216152,0.741283,0.527127,0.589527,0.623759,0.000420843,nan,nan,nan,
+window,base,added,middle,horizontal,12,8,16,18,0.00810655,0.0267867,0.0010084,0.00348881,0.386504,0.53819,0.19191,0.192237,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,12,16,24,18,-0.00599785,0.0276092,-0.00896291,0.00295843,0.620468,0.535169,0.374272,0.417252,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,12,24,32,18,-0.00863391,0.0138341,-0.00986256,0.00449155,0.410822,0.286374,0.409439,0.50601,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,12,32,40,18,0.00747996,0.0230542,-0.00179243,0.00295627,0.741834,0.621924,0.555194,0.558852,nan,nan,nan,nan,
+window,base,added,middle,horizontal,12,40,48,18,0.00112466,0.0232239,0.00384995,0.00507332,0.883094,0.556754,0.708637,0.727329,nan,nan,nan,nan,
+window,base,added,middle,horizontal,12,48,56,18,-0.00434771,0.028964,-0.00212762,0.0563196,0.732149,0.510565,0.729015,0.737951,nan,nan,nan,nan,
+coda,base,added,middle,horizontal,12,25.19,56,18,-0.0081899,0.0175275,-0.00263691,0.00227931,0.622046,0.28773,0.59986,0.60847,0.000130398,nan,nan,nan,
+window,base,added,middle,horizontal,18,8,16,18,-0.00113247,0.0201975,-0.00279405,0.00309785,0.190766,0.233864,0.188637,0.191673,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,18,16,24,18,-0.0056943,0.0158733,-0.00323342,0.00273704,0.272522,0.349486,0.290971,0.297823,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,18,24,32,18,-0.00141539,0.0197846,0.000165043,0.00397638,0.497054,0.499933,0.418914,0.418942,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,18,32,40,18,0.00111385,0.0278018,-7.21653e-05,0.00400395,0.739449,0.588332,0.634346,0.634351,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,18,40,48,18,-0.0127868,0.0279886,-0.0157408,0.078381,0.781287,0.453116,0.70819,0.970708,nan,nan,nan,nan,
+window,base,added,middle,horizontal,18,48,56,18,-0.00304172,0.027307,-0.00488209,0.0703877,0.874293,0.594905,0.837928,0.864265,nan,nan,nan,nan,
+coda,base,added,middle,horizontal,18,32.94,56,18,-0.00210159,0.026034,-0.00655385,0.00341494,0.821075,0.439798,0.782182,0.820783,0.000868013,nan,nan,nan,
+window,base,added,middle,horizontal,24,8,16,18,-0.000901646,0.0196874,-0.00102701,0.00265726,0.166648,0.275119,0.103577,0.104107,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,24,16,24,18,-0.00554976,0.0203387,-0.00513516,0.00243918,0.392187,0.390261,0.282449,0.301031,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,24,24,32,18,-0.00560363,0.021501,-0.0138379,0.00661525,0.599118,0.469426,0.516887,0.681935,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,24,32,40,18,-0.0036846,0.0211422,-0.00452392,0.0054523,0.693084,0.478507,0.634673,0.654284,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,24,40,48,18,-0.00167932,0.0306148,-0.000684818,0.0599042,0.734939,0.528235,0.805866,0.806405,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,horizontal,24,48,56,18,0.0116285,0.031147,-0.00134077,0.00384264,0.759367,0.510413,0.76576,0.768564,nan,nan,nan,nan,
+coda,base,added,middle,horizontal,24,40.52,56,18,-0.00457594,0.0333069,-0.00124058,0.0610072,0.769906,0.474593,0.788609,0.79072,3.25422e-05,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,12,8,16,18,0.00480931,0.0192089,0.00358763,0.00341773,0.173184,0.250387,0.143212,0.147742,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,12,16,24,18,-0.00383605,0.019248,-0.00294752,0.00162741,0.306061,0.346124,0.163192,0.169548,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,12,24,32,18,-0.00199158,0.0235703,-0.00656593,0.0035442,0.504264,0.423123,0.410949,0.453614,nan,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,12,32,40,18,-0.00374317,0.0174252,-0.00617861,0.00470078,0.534406,0.383799,0.593855,0.633619,nan,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,12,40,48,18,0.0086257,0.0236339,-0.0016703,0.0027107,0.556713,0.553968,0.52542,0.531029,nan,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,12,48,56,18,-0.00286458,0.0247271,-0.00494552,0.0493636,0.576341,0.454506,0.601691,0.658069,nan,nan,nan,nan,
+coda,base_free,added_free,middle,horizontal,12,23.73,56,18,0.00106451,0.0198794,-0.0047435,0.00201164,0.515707,0.307071,0.512917,0.542546,0.000470616,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,18,8,16,18,-0.0031434,0.0234379,0.00185541,0.00280176,0.315892,0.462332,0.195596,0.196816,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,18,16,24,18,-0.00157898,0.0224497,-0.00196964,0.00295734,0.40064,0.462712,0.192741,0.195817,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,18,24,32,18,0.00439937,0.0181326,-0.000131074,0.00268177,0.429455,0.442947,0.283191,0.283211,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,18,32,40,18,-0.00261688,0.0233916,-0.00684375,0.00485308,0.554596,0.34995,0.523199,0.591671,nan,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,18,40,48,18,0.00799259,0.0241362,-0.0130825,0.00717475,0.798744,0.453956,0.718096,0.91698,nan,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,18,48,56,18,-0.00590148,0.0283458,-0.00738555,0.0518155,0.623889,0.420092,0.661217,0.76652,nan,nan,nan,nan,
+coda,base_free,added_free,middle,horizontal,18,30.54,56,18,-0.00774414,0.0141844,-0.0078514,0.0037907,0.634966,0.291581,0.62199,0.711641,0.00129775,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,24,8,16,18,0.00363525,0.020495,0.00455996,0.00215262,0.194793,0.325168,0.102461,0.110625,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,24,16,24,18,-0.00331655,0.0171127,-0.000287643,0.00227498,0.338099,0.350844,0.216943,0.217014,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,24,24,32,18,-0.00096937,0.00938712,-0.00141243,0.00232164,0.17309,0.224124,0.187492,0.190311,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,24,32,40,18,0.00347021,0.0173331,-0.00026225,0.00184597,0.45338,0.388467,0.362815,0.362946,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,horizontal,24,40,48,18,-0.000863725,0.0158485,-0.0025097,0.00257359,0.61827,0.496787,0.501151,0.516419,nan,nan,nan,nan,
+window,base_free,added_free,middle,horizontal,24,48,56,18,0.00311316,0.0213683,-0.00558733,0.00240278,0.690811,0.510389,0.575649,0.65227,nan,nan,nan,nan,
+coda,base_free,added_free,middle,horizontal,24,37.34,56,18,-0.00553732,0.0275616,-0.00314238,0.00217822,0.657556,0.361001,0.533659,0.556659,0.000198176,nan,nan,nan,
+window,base,added,middle,both,12,8,16,36,0.00247926,0.0208703,-0.00268094,0.00140966,0.216458,0.424661,0.0718269,0.0748916,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,12,16,24,36,-0.00433675,0.0212103,-0.00535736,0.00205424,0.370954,0.46939,0.199358,0.217131,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,12,24,32,36,-0.00499117,0.0152189,-0.00666168,0.00283532,0.428155,0.387322,0.450374,0.494096,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,12,32,40,36,0.00169788,0.0177924,-0.00425427,0.00288265,0.53136,0.53865,0.448185,0.474895,nan,nan,nan,nan,
+window,base,added,middle,both,12,40,48,36,-1.5751e-05,0.0207318,-0.00173812,0.00176003,0.687726,0.553165,0.482103,0.488795,nan,nan,nan,nan,
+window,base,added,middle,both,12,48,56,36,-0.000725962,0.0290441,0.000193814,0.00235871,0.738429,0.480792,0.583632,0.583727,nan,nan,nan,nan,
+coda,base,added,middle,both,12,25.19,56,36,-0.00318667,0.0185798,-0.00249925,0.00186425,0.527673,0.275905,0.490145,0.500868,0.000104273,nan,nan,nan,
+window,base,added,middle,both,18,8,16,36,-0.00197717,0.0165085,-0.00279628,0.00205322,0.14061,0.187702,0.153011,0.156372,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,18,16,24,36,-0.00477761,0.0126074,-0.00356169,0.00125817,0.170867,0.273868,0.115941,0.127623,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,18,24,32,36,-0.00400209,0.0151408,-0.00469988,0.0019548,0.357087,0.405309,0.276853,0.304421,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,18,32,40,36,0.000492805,0.0235755,-0.00207816,0.00353484,0.629794,0.528415,0.495313,0.501316,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,18,40,48,36,-0.00747678,0.0266608,-0.00500194,0.00323281,0.74362,0.529359,0.657623,0.698057,nan,nan,nan,nan,
+window,base,added,middle,both,18,48,56,36,0.00135346,0.0281892,0.000908109,0.0719869,0.816664,0.519564,0.81334,0.814275,nan,nan,nan,nan,
+coda,base,added,middle,both,18,32.94,56,36,0.00014422,0.0219628,-0.00242051,0.00245864,0.703506,0.425439,0.63807,0.646076,0.000124542,nan,nan,nan,
+window,base,added,middle,both,24,8,16,36,-0.00120811,0.0201812,-0.00161671,0.00240885,0.223883,0.3001,0.113799,0.115111,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,24,16,24,36,-0.00579342,0.0152324,-0.00631663,0.00131257,0.253432,0.324159,0.237947,0.273904,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,24,24,32,36,-0.00565343,0.0156414,-0.00577471,0.00123851,0.339658,0.421006,0.151304,0.20607,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,24,32,40,36,-0.00419758,0.0155844,-0.00444643,0.00122957,0.448914,0.433737,0.340667,0.380945,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,24,40,48,36,-0.000257197,0.0306865,-0.00560851,0.00325061,0.637183,0.480342,0.661179,0.711344,nan,nan,nan,nan,直達波を含む
+window,base,added,middle,both,24,48,56,36,-0.00014714,0.0315658,-0.00338319,0.00246418,0.707227,0.490494,0.654635,0.678454,nan,nan,nan,nan,
+coda,base,added,middle,both,24,40.52,56,36,0.00272576,0.0340226,-0.00429846,0.00204166,0.691995,0.400696,0.659091,0.693757,0.000434118,nan,nan,nan,
+window,base_free,added_free,middle,both,12,8,16,36,0.00378194,0.014513,0.000994171,0.0021017,0.0998415,0.202837,0.0710178,0.0714052,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,12,16,24,36,-0.000510032,0.0150569,-0.000550917,0.00193797,0.2123,0.277185,0.143513,0.143705,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,12,24,32,36,-0.000120902,0.0244603,-0.00426893,0.00118541,0.515836,0.499696,0.296633,0.317857,nan,nan,nan,nan,
+window,base_free,added_free,middle,both,12,32,40,36,-0.00454171,0.0161396,-0.0101644,0.00431723,0.542492,0.366357,0.593369,0.697857,nan,nan,nan,nan,
+window,base_free,added_free,middle,both,12,40,48,36,0.00128712,0.0233947,0.00196531,0.00210445,0.543986,0.500032,0.52992,0.537527,nan,nan,nan,nan,
+window,base_free,added_free,middle,both,12,48,56,36,-7.42923e-05,0.0284744,-0.00440922,0.0489157,0.615538,0.509285,0.597257,0.642194,nan,nan,nan,nan,
+coda,base_free,added_free,middle,both,12,23.73,56,36,0.00208657,0.0190903,-0.00347939,0.000793803,0.504392,0.294821,0.468818,0.484759,0.000262949,nan,nan,nan,
+window,base_free,added_free,middle,both,18,8,16,36,-0.000978059,0.0171469,0.00131659,0.00161382,0.164607,0.358201,0.105777,0.106386,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,18,16,24,36,0.000806423,0.0167092,0.000235867,0.00162719,0.230648,0.368188,0.0995847,0.0996333,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,18,24,32,36,0.00275909,0.0174867,-0.00140621,0.00235982,0.400352,0.411734,0.295364,0.297627,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,18,32,40,36,-0.00198382,0.0242363,-0.00720089,0.00328881,0.566339,0.430712,0.471595,0.549308,nan,nan,nan,nan,
+window,base_free,added_free,middle,both,18,40,48,36,0.000516838,0.0238736,-0.00628313,0.00328397,0.692094,0.488906,0.653649,0.714748,nan,nan,nan,nan,
+window,base_free,added_free,middle,both,18,48,56,36,-0.00640095,0.0234223,-0.00632775,0.00268229,0.670386,0.47405,0.623061,0.70529,nan,nan,nan,nan,
+coda,base_free,added_free,middle,both,18,30.54,56,36,-0.00289488,0.0198606,-0.00665427,0.00234776,0.594912,0.286633,0.562656,0.635714,0.00102179,nan,nan,nan,
+window,base_free,added_free,middle,both,24,8,16,36,0.00435154,0.0205136,0.00401142,0.00200464,0.217197,0.295081,0.116138,0.122315,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,24,16,24,36,0.000324859,0.0133027,0.00078003,0.0013052,0.207788,0.294463,0.13645,0.137025,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,24,24,32,36,0.000917989,0.00749316,-6.57256e-05,0.000595703,0.115263,0.16599,0.0848373,0.0848442,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,24,32,40,36,0.00387801,0.0172639,-0.00148575,0.000990007,0.478334,0.412688,0.378185,0.382327,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,middle,both,24,40,48,36,-0.00119182,0.0219958,-0.00409053,0.00180331,0.696505,0.537313,0.560616,0.59746,nan,nan,nan,nan,
+window,base_free,added_free,middle,both,24,48,56,36,0.0072581,0.0250781,-0.00390314,0.001571,0.758413,0.57984,0.601935,0.640421,nan,nan,nan,nan,
+coda,base_free,added_free,middle,both,24,37.34,56,36,-0.00129697,0.0280315,-0.00363834,0.00140364,0.702506,0.455984,0.566914,0.596132,0.000314474,nan,nan,nan,
+amplitude,plain,base,middle,vertical,4,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.899118,0.197615,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,middle,vertical,8,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.707462,0.278761,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,middle,vertical,12,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.559182,0.207708,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,middle,vertical,16,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.495967,0.249146,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,middle,vertical,20,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.384844,0.265094,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,middle,vertical,24,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.323472,0.31518,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,middle,vertical,28,nan,nan,16,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.281726,0.342845,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,middle,vertical,32,nan,nan,14,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.244399,0.271339,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+attenuation_length,plain,base,middle,vertical,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,10.757,ln(振幅の比) の距離への傾きから求めた l（エネルギーの減衰の長さ）
+amplitude,plain,added,middle,vertical,4,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.898703,0.19376,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,middle,vertical,8,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.683582,0.296375,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,middle,vertical,12,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.544315,0.303549,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,middle,vertical,16,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.456954,0.254849,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,middle,vertical,20,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.330311,0.287586,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,middle,vertical,24,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.267045,0.290478,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,middle,vertical,28,nan,nan,16,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.232939,0.258428,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,middle,vertical,32,nan,nan,14,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.161039,0.499564,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+attenuation_length,plain,added,middle,vertical,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,8.45119,ln(振幅の比) の距離への傾きから求めた l（エネルギーの減衰の長さ）
+predicted_rayleigh,base,added,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00594945,加えたクラック．深さごとの平均的な波の速度変化 × 一様な半無限体のレイリー波の感度
+predicted_layer_P,base,added,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00672925,深さ 0.5–5 の平均
+predicted_layer_S,base,added,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0127317,深さ 0.5–5 の平均
+predicted_rayleigh,plain,base,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0172216,base のクラック（地表だけとの比較）．深さごとの平均的な波の速度変化 × 一様な半無限体のレイリー波の感度
+predicted_layer_P,plain,base,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0163283,深さ 0.5–5 の平均
+predicted_layer_S,plain,base,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0343119,深さ 0.5–5 の平均
+predicted_rayleigh_path,base,added,middle,,12,nan,nan,18,nan,0.00260984,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00235357,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,middle,,12,nan,nan,18,nan,0.0111895,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0168482,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,base,added,middle,,18,nan,nan,18,nan,0.00208996,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00301686,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,middle,,18,nan,nan,18,nan,0.00714814,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0171715,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,base,added,middle,,24,nan,nan,18,nan,0.00160733,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0030565,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,middle,,24,nan,nan,18,nan,0.00481319,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0170137,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+mean_free_path_P,,,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,4.19435,全空間で密度 0.1 のときの平均自由行程（coherent_wave）．レイリー波の減衰の長さと同じものではない
+mean_free_path_S,,,middle,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,3.23826,全空間で密度 0.1 のときの平均自由行程（coherent_wave）．レイリー波の減衰の長さと同じものではない
+ballistic,plain,base,high,vertical,4,2.71619,7.71619,18,-0.00649876,0.0132018,-0.0056634,0.0031496,0.0028897,0.00376909,0.043487,nan,nan,0.921968,0.104366,4.96619,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,vertical,8,7.68239,12.6824,18,-0.0077604,0.0113015,-0.00619441,0.00247044,0.0054402,0.0090157,0.116402,nan,nan,0.86818,0.137561,9.93239,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,vertical,12,12.6486,17.6486,18,-0.00790618,0.00963844,-0.00633644,0.00166493,0.0113002,0.0165572,0.1803,nan,nan,0.829782,0.131725,14.8986,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,vertical,16,17.6148,22.6148,18,-0.00761764,0.00758588,-0.00671201,0.000740842,0.0146228,0.0148162,0.215759,nan,nan,0.794439,0.121712,19.8648,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,vertical,20,22.581,27.581,18,-0.00722817,0.00621056,-0.00658503,0.000336292,0.0172492,0.0143125,0.233703,nan,nan,0.733713,0.120006,24.831,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,vertical,24,27.5472,32.5472,18,-0.006323,0.00511119,-0.00612779,0.000369016,0.0185716,0.0132783,0.226902,nan,nan,0.720135,0.101057,29.7972,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,vertical,28,32.5134,37.5134,16,-0.00608072,0.00426911,-0.00602373,0.000536097,0.021177,0.0135333,0.216668,nan,nan,0.689991,0.0839669,34.7634,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,vertical,32,37.4796,42.4796,14,-0.00606627,0.0034084,-0.00618823,0.000611847,0.0242557,0.0111585,0.186441,nan,nan,0.657419,0.0936894,39.7296,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,4,2.74448,7.74448,18,8.39261e-05,0.00254341,0.000118721,0.000487922,0.000693558,0.00108269,0.0039718,nan,nan,0.980597,0.05608,4.99448,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,8,7.7443,12.7443,18,2.09014e-05,0.00107446,1.95323e-05,0.000279552,0.000345976,0.000421568,0.00318844,nan,nan,0.968951,0.0532056,9.9943,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,12,12.7436,17.7436,18,-0.000191352,0.000933752,-0.000202704,0.000256977,0.000765997,0.0010803,0.00507308,nan,nan,0.963596,0.0665549,14.9936,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,16,17.749,22.749,18,-0.000244228,0.000593788,-0.000265774,0.000110377,0.00118889,0.00116226,0.0051813,nan,nan,0.958855,0.0697459,19.999,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,20,22.7456,27.7456,18,-0.0003026,0.000478177,-0.000231249,8.27729e-05,0.00123522,0.0011863,0.00497682,nan,nan,0.94581,0.0641519,24.9956,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,24,27.7309,32.7309,18,-0.000308813,0.000495346,-0.000286432,0.00013141,0.00172826,0.00268338,0.00588781,nan,nan,0.922089,0.0612387,29.9809,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,28,32.724,37.724,16,-0.000297907,0.000385875,-0.000269364,0.000109545,0.00197964,0.0022051,0.00593162,nan,nan,0.906408,0.0620581,34.974,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,vertical,32,37.7269,42.7269,14,-0.000383635,0.000295489,-0.000366643,7.84871e-05,0.00198818,0.00180061,0.00569078,nan,nan,0.897708,0.0602642,39.9769,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,4,2.31852,7.31852,18,-0.00170241,0.00846689,-0.000399146,0.000873923,0.0186816,0.0519523,0.0379691,nan,nan,0.94102,0.16689,4.56852,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,8,6.79797,11.798,18,7.26495e-06,0.00280619,0.000591712,0.000300774,0.00425604,0.0101068,0.00804319,nan,nan,0.967865,0.105163,9.04797,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,12,11.3448,16.3448,18,0.000504299,0.00313801,0.000239845,0.000538402,0.00356398,0.00479937,0.0171549,nan,nan,0.941703,0.10097,13.5948,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,16,15.8738,20.8738,18,-0.000234725,0.00242182,-0.000299291,0.000473109,0.00510842,0.00422008,0.0236012,nan,nan,0.897834,0.0898913,18.1238,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,20,20.3797,25.3797,18,-0.000692405,0.00211664,-0.000926288,0.000584507,0.00653206,0.00867967,0.0325595,nan,nan,0.912887,0.109328,22.6297,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,24,24.8715,29.8715,18,-0.00118023,0.00211725,-0.00117516,0.000568694,0.00841144,0.0074083,0.0587985,nan,nan,0.900195,0.168687,27.1215,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,28,29.3945,34.3945,16,-0.000896446,0.00137786,-0.000715926,0.00042315,0.0118823,0.0131512,0.0437122,nan,nan,0.99032,0.206075,31.6445,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base_free,added_free,high,vertical,32,33.9246,38.9246,14,-0.000663014,0.00109911,-0.000527474,0.00023454,0.010528,0.0173094,0.0363574,nan,nan,0.976797,0.180102,36.1746,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,4,2.71619,7.71619,18,0.00554506,0.0568563,0.00517698,0.023744,0.101903,0.102868,0.575936,nan,nan,1.56328,1.03521,4.96619,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,8,7.68239,12.6824,18,-0.00607192,0.0252729,-0.0155574,0.0059616,0.145814,0.0787169,0.574901,nan,nan,2.06286,0.809659,9.93239,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,12,12.6486,17.6486,18,-0.00245392,0.0173748,-0.00283416,0.00785758,0.174718,0.186691,0.652347,nan,nan,1.96844,0.920167,14.8986,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,16,17.6148,22.6148,18,-0.00486531,0.0108086,-0.00554802,0.00457507,0.197988,0.215904,0.62173,nan,nan,1.85084,1.18584,19.8648,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,20,22.581,27.581,18,-0.0031705,0.00922216,-0.00417366,0.00341964,0.142738,0.141603,0.658342,nan,nan,1.60812,0.860086,24.831,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,24,27.5472,32.5472,18,-0.00434134,0.00866057,-0.00793903,0.00181735,0.15343,0.13541,0.581859,nan,nan,1.30831,0.659661,29.7972,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,28,32.5134,37.5134,16,-0.00598517,0.00698632,-0.00444047,0.00110508,0.143372,0.131395,0.562015,nan,nan,1.11925,0.501659,34.7634,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,plain,base,high,horizontal,32,37.4796,42.4796,14,-0.0019167,0.00870372,-0.00461014,0.00124777,0.181943,0.17807,0.61561,nan,nan,1.11286,0.487985,39.7296,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,4,2.74448,7.74448,18,-0.00131551,0.0104676,-0.00273177,0.00266344,0.0192145,0.0293096,0.0424851,nan,nan,1.07042,0.185247,4.99448,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,8,7.7443,12.7443,18,0.000762903,0.0067365,-0.00121884,0.00180501,0.0502368,0.119834,0.0735032,nan,nan,1.04185,0.219962,9.9943,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,12,12.7436,17.7436,18,0.00112993,0.00608751,0.000131744,0.000877192,0.0879225,0.173691,0.0946328,nan,nan,1.03048,0.389065,14.9936,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,16,17.749,22.749,18,-0.00120791,0.00967333,-0.000566967,0.00112317,0.0539437,0.0489074,0.130221,nan,nan,1.20817,0.415667,19.999,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,20,22.7456,27.7456,18,0.000933656,0.00542144,0.000106332,0.000449496,0.0832368,0.112671,0.130692,nan,nan,1.04634,0.363136,24.9956,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,24,27.7309,32.7309,18,0.000948692,0.00387536,-0.000266856,0.000837384,0.113074,0.101788,0.173001,nan,nan,1.16348,0.549479,29.9809,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,28,32.724,37.724,16,0.00124056,0.00487114,0.000257247,0.000630661,0.10663,0.128231,0.236255,nan,nan,1.20444,0.494216,34.974,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+ballistic,base,added,high,horizontal,32,37.7269,42.7269,14,0.000837227,0.0031882,0.000264297,0.000652831,0.141024,0.195595,0.243451,nan,nan,1.10399,0.616423,39.9769,dvv_mean，dvv_std は組ごとの値，dvv_joint は組をまとめた 1 つの相関から，dvv_jack は震源を 1 つずつ抜いた joint のばらつき．ratio は包絡線の最大の比．value は first の位相の走時
+window,base,added,high,vertical,12,8,16,18,-0.000304875,0.000957122,-0.000314623,0.000255552,0.00222352,0.00272353,0.00415482,0.00433988,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,12,16,24,18,1.55094e-05,0.00117644,7.40315e-05,0.000307271,0.0132753,0.0114109,0.0178779,0.017893,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,12,24,32,18,0.00021634,0.0249281,-0.00114373,0.00120872,0.47461,0.424911,0.431467,0.436736,nan,nan,nan,nan,
+window,base,added,high,vertical,12,32,40,18,-0.00253063,0.0331586,-0.00112754,0.00116917,0.496275,0.228577,0.456733,0.464537,nan,nan,nan,nan,
+window,base,added,high,vertical,12,40,48,18,0.00407497,0.0132467,0.000418033,0.000963189,0.611707,0.427267,0.521779,0.523246,nan,nan,nan,nan,
+window,base,added,high,vertical,12,48,56,18,-0.0113283,0.0242959,-0.027336,0.00206389,0.560616,0.29986,0.563878,0.646469,nan,nan,nan,nan,
+coda,base,added,high,vertical,12,20.99,56,18,-0.00175048,0.0137231,-0.000446022,0.000692445,0.47582,0.144698,0.484704,0.486019,3.6443e-06,nan,nan,nan,
+window,base,added,high,vertical,18,8,16,18,0.000960025,0.00612352,6.99196e-05,0.00197779,0.13409,0.122298,0.167703,0.167711,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,18,16,24,18,-0.000457289,0.000718705,-0.000406583,0.000193337,0.0033398,0.0048756,0.00613256,0.00684948,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,18,24,32,18,1.55056e-05,0.00105443,0.000115538,0.000237807,0.036248,0.031372,0.0401707,0.0402499,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,18,32,40,18,0.00861687,0.0256829,3.54897e-05,0.000945735,0.40433,0.398694,0.34683,0.346839,nan,nan,nan,nan,
+window,base,added,high,vertical,18,40,48,18,0.00161138,0.0248538,0.00112325,0.000747124,0.504185,0.273947,0.440014,0.452059,nan,nan,nan,nan,
+window,base,added,high,vertical,18,48,56,18,-0.00980054,0.0293563,0.000119651,0.0022004,0.732209,0.498937,0.62853,0.628658,nan,nan,nan,nan,
+coda,base,added,high,vertical,18,28.49,56,18,-0.00324629,0.0133092,0.000259116,0.000642964,0.447599,0.267792,0.421029,0.421563,9.82747e-07,nan,nan,nan,
+window,base,added,high,vertical,24,8,16,18,0.000448434,0.00269661,0.000106119,0.000521235,0.112863,0.107226,0.116329,0.116352,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,24,16,24,18,0.00229231,0.0100207,7.97864e-05,0.000821755,0.213304,0.291156,0.170626,0.170652,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,24,24,32,18,-0.000334717,0.000491938,-0.000311517,0.000130892,0.00337576,0.0035308,0.00535903,0.00613399,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,24,32,40,18,-0.00749859,0.0161442,-5.35197e-05,0.000288762,0.0789305,0.0602657,0.0844758,0.0845017,nan,nan,nan,nan,直達波を含む
+window,base,added,high,vertical,24,40,48,18,0.00294355,0.0268776,-0.00198807,0.0380042,0.479649,0.391575,0.441855,0.481329,nan,nan,nan,nan,
+window,base,added,high,vertical,24,48,56,18,-0.00639547,0.0281101,-0.000839373,0.00131248,0.510832,0.253524,0.484453,0.493162,nan,nan,nan,nan,
+coda,base,added,high,vertical,24,35.98,56,18,-4.05381e-05,0.0167254,-0.00122357,0.000939338,0.452765,0.238035,0.382138,0.398031,2.77459e-05,nan,nan,nan,
+window,base_free,added_free,high,vertical,12,8,16,18,0.000470564,0.00308758,0.000201291,0.000527793,0.0187023,0.0278146,0.0165972,0.0166649,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,12,16,24,18,-0.000268209,0.00462945,-0.000442226,0.00118643,0.216847,0.191013,0.1691,0.169571,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,12,24,32,18,-0.00204949,0.0219434,-0.00458894,0.00141517,0.458535,0.351021,0.392883,0.471728,nan,nan,nan,nan,
+window,base_free,added_free,high,vertical,12,32,40,18,0.012997,0.0321559,-0.00279363,0.000702399,0.32699,0.136039,0.341311,0.400122,nan,nan,nan,nan,
+window,base_free,added_free,high,vertical,12,40,48,18,0.000336208,0.032242,-0.0035685,0.0289972,0.669635,0.343961,0.657946,0.730882,nan,nan,nan,nan,
+window,base_free,added_free,high,vertical,12,48,56,18,-0.00497055,0.0268186,0.0266957,0.0257856,0.691741,0.309403,0.710645,0.740036,nan,nan,nan,nan,
+coda,base_free,added_free,high,vertical,12,19.59,56,18,0.00229434,0.013984,-0.0032649,0.000951102,0.479927,0.166454,0.461986,0.514989,0.000182779,nan,nan,nan,
+window,base_free,added_free,high,vertical,18,8,16,18,0.0109157,0.0171773,0.00542385,0.00942538,0.506819,0.442775,0.583375,0.608446,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,18,16,24,18,-0.000548402,0.00190483,-0.000783661,0.000497007,0.02592,0.02134,0.0398983,0.0422012,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,18,24,32,18,0.00165501,0.0317958,-9.25757e-05,0.00360914,0.622534,0.451555,0.472403,0.472435,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,18,32,40,18,0.000665143,0.0358109,-0.00295166,0.00143157,0.583753,0.35636,0.590781,0.631108,nan,nan,nan,nan,
+window,base_free,added_free,high,vertical,18,40,48,18,0.00505086,0.0290406,0.0285752,0.0446108,0.721736,0.472938,0.607617,0.756732,nan,nan,nan,nan,
+window,base_free,added_free,high,vertical,18,48,56,18,0.00487566,0.0303896,0.0267733,0.0396947,0.80496,0.488505,0.792576,0.810634,nan,nan,nan,nan,
+coda,base_free,added_free,high,vertical,18,26.36,56,18,0.00230952,0.02466,-0.00213418,0.00160008,0.629004,0.179,0.62357,0.643919,6.31503e-05,nan,nan,nan,
+window,base_free,added_free,high,vertical,24,8,16,18,-0.00195913,0.00424952,-0.000993436,0.00146482,0.0597418,0.0780393,0.0872711,0.0894279,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,24,16,24,18,0.00558715,0.016057,-0.000814645,0.00112082,0.204806,0.301772,0.158727,0.161154,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,24,24,32,18,-0.00121887,0.00206841,-0.00129223,0.000635167,0.0493567,0.0555604,0.07521,0.0858618,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,24,32,40,18,-0.00380882,0.0353084,-0.00394666,0.00137291,0.65077,0.396742,0.614212,0.678132,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,vertical,24,40,48,18,-0.00534534,0.0285743,-0.00348708,0.00182381,0.651241,0.341188,0.60962,0.691086,nan,nan,nan,nan,
+window,base_free,added_free,high,vertical,24,48,56,18,0.0150369,0.0278024,0.0277269,0.0405548,0.647586,0.409357,0.64823,0.660555,nan,nan,nan,nan,
+coda,base_free,added_free,high,vertical,24,33.12,56,18,-0.00651672,0.0240316,-0.00264355,0.0013219,0.65905,0.228977,0.633815,0.676029,0.000119816,nan,nan,nan,
+window,base,added,high,horizontal,12,8,16,18,-0.00130235,0.00704691,0.000533146,0.000631509,0.111788,0.202208,0.0776207,0.0780697,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,12,16,24,18,-0.00107031,0.00831671,-0.000778697,0.000544009,0.220599,0.276383,0.189184,0.190844,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,12,24,32,18,-0.00807606,0.0160411,-0.00101201,0.00160388,0.418994,0.243895,0.396268,0.400398,nan,nan,nan,nan,
+window,base,added,high,horizontal,12,32,40,18,-0.016357,0.0305477,-0.00174002,0.0366896,0.553145,0.455014,0.519638,0.536475,nan,nan,nan,nan,
+window,base,added,high,horizontal,12,40,48,18,0.00342051,0.0288318,0.0337775,0.00109049,0.616118,0.442514,0.489771,0.53717,nan,nan,nan,nan,
+window,base,added,high,horizontal,12,48,56,18,-0.0094236,0.0310543,0.0265177,0.0243732,0.689448,0.395658,0.608204,0.680646,nan,nan,nan,nan,
+coda,base,added,high,horizontal,12,20.99,56,18,-0.0019375,0.0197389,-0.00110385,0.000563345,0.505307,0.183529,0.458577,0.465662,1.68888e-05,nan,nan,nan,
+window,base,added,high,horizontal,18,8,16,18,-0.000997074,0.0134312,0.000647239,0.000712005,0.13321,0.294977,0.0911238,0.0917669,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,18,16,24,18,0.00264634,0.0135349,-5.31981e-05,0.000851505,0.22383,0.320051,0.160745,0.160754,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,18,24,32,18,-0.00459256,0.0242037,-0.000581381,0.000894185,0.36446,0.339316,0.324269,0.325729,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,18,32,40,18,0.00605132,0.024934,0.00207624,0.000687016,0.384253,0.279182,0.40356,0.43109,nan,nan,nan,nan,
+window,base,added,high,horizontal,18,40,48,18,-0.00472315,0.0273589,0.000125119,0.0300871,0.569831,0.319316,0.571676,0.57179,nan,nan,nan,nan,
+window,base,added,high,horizontal,18,48,56,18,-0.00423707,0.027956,-0.00458785,0.00139664,0.692685,0.466271,0.772594,0.883871,nan,nan,nan,nan,
+coda,base,added,high,horizontal,18,28.49,56,18,0.00175003,0.0222003,-7.77705e-05,0.000757686,0.567547,0.265219,0.564614,0.564646,7.62018e-08,nan,nan,nan,
+window,base,added,high,horizontal,24,8,16,18,0.000389207,0.00421073,0.000320287,0.00035583,0.0361401,0.0814782,0.0536953,0.0539084,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,24,16,24,18,0.00186782,0.00470639,0.000801361,0.000502114,0.210232,0.247253,0.157542,0.15956,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,24,24,32,18,-0.00887654,0.0175133,-0.000147002,0.00074686,0.221803,0.274414,0.147568,0.147709,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,24,32,40,18,-0.00659442,0.0281385,-0.00103986,0.000675831,0.358225,0.276605,0.312842,0.320875,nan,nan,nan,nan,直達波を含む
+window,base,added,high,horizontal,24,40,48,18,0.00887748,0.0276751,-8.12542e-05,0.0304685,0.580091,0.385376,0.475736,0.475791,nan,nan,nan,nan,
+window,base,added,high,horizontal,24,48,56,18,0.00444703,0.0338345,-0.00260297,0.0272289,0.776593,0.446576,0.782874,0.812909,nan,nan,nan,nan,
+coda,base,added,high,horizontal,24,35.98,56,18,0.0055742,0.0249176,-0.000730181,0.000807915,0.581891,0.289964,0.531032,0.534821,6.72342e-06,nan,nan,nan,
+window,base_free,added_free,high,horizontal,12,8,16,18,0.000377379,0.00587796,-0.000564533,0.00225689,0.126506,0.110103,0.142673,0.14311,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,12,16,24,18,-0.00293089,0.012817,0.001908,0.00149664,0.345338,0.295422,0.301371,0.308765,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,12,24,32,18,0.00245427,0.0282971,0.0466795,0.0731605,0.546806,0.279176,0.498469,0.608283,nan,nan,nan,nan,
+window,base_free,added_free,high,horizontal,12,32,40,18,0.00881089,0.0351442,-0.00286067,0.00163147,0.577688,0.403473,0.490922,0.537865,nan,nan,nan,nan,
+window,base_free,added_free,high,horizontal,12,40,48,18,-0.0107528,0.0293797,-0.0389839,0.0411158,0.687315,0.433142,0.626649,0.738448,nan,nan,nan,nan,
+window,base_free,added_free,high,horizontal,12,48,56,18,-0.00266497,0.0313059,-0.031618,0.00106665,0.828542,0.48525,0.756368,0.929106,nan,nan,nan,nan,
+coda,base_free,added_free,high,horizontal,12,19.59,56,18,-0.00297071,0.0209858,-0.00366004,0.00106903,0.56411,0.226988,0.557708,0.613887,0.000218601,nan,nan,nan,
+window,base_free,added_free,high,horizontal,18,8,16,18,0.00355474,0.017596,0.00157325,0.00129861,0.274984,0.409545,0.136077,0.139413,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,18,16,24,18,0.00308597,0.0129985,0.00176564,0.00143422,0.325708,0.303694,0.262194,0.271407,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,18,24,32,18,0.00358136,0.0231057,-0.00335765,0.00275943,0.634019,0.371519,0.617509,0.647674,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,18,32,40,18,-0.00545732,0.0311871,0.000535226,0.00167786,0.654986,0.385345,0.634023,0.635205,nan,nan,nan,nan,
+window,base_free,added_free,high,horizontal,18,40,48,18,0.00428268,0.0299038,-0.0016281,0.0010018,0.533338,0.342099,0.534359,0.554061,nan,nan,nan,nan,
+window,base_free,added_free,high,horizontal,18,48,56,18,-0.000360932,0.0295213,0.000411891,0.0327508,0.714241,0.413205,0.672768,0.674052,nan,nan,nan,nan,
+coda,base_free,added_free,high,horizontal,18,26.36,56,18,0.00498335,0.0267124,-0.00105755,0.000727778,0.608708,0.205101,0.625523,0.631271,2.18599e-05,nan,nan,nan,
+window,base_free,added_free,high,horizontal,24,8,16,18,0.000655671,0.00440733,-0.00010257,0.000750837,0.0603226,0.119207,0.0554848,0.0555025,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,24,16,24,18,0.0002391,0.00438982,0.000885464,0.000724428,0.231855,0.174921,0.207294,0.209507,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,24,24,32,18,-0.0019379,0.0217767,-0.00131747,0.00071404,0.279528,0.303131,0.267381,0.275972,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,24,32,40,18,-0.0103413,0.0309929,-0.00115224,0.000940778,0.382915,0.328965,0.370538,0.380395,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,horizontal,24,40,48,18,-0.00305197,0.0274257,0.00070052,0.0307493,0.63418,0.424154,0.61261,0.615627,nan,nan,nan,nan,
+window,base_free,added_free,high,horizontal,24,48,56,18,0.00811027,0.0274418,0.0254699,0.0382705,0.807366,0.471015,0.678263,0.728958,nan,nan,nan,nan,
+coda,base_free,added_free,high,horizontal,24,33.12,56,18,-0.00260813,0.0247931,-0.00103668,0.00100859,0.559237,0.323096,0.547325,0.554886,1.92296e-05,nan,nan,nan,
+window,base,added,high,both,12,8,16,36,-0.000803613,0.00505334,-0.00029579,0.000255241,0.0566366,0.15203,0.00614968,0.00631258,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,12,16,24,36,-0.000527399,0.00596411,-5.74778e-06,0.000293624,0.114802,0.221701,0.0361602,0.0361603,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,12,24,32,36,-0.00392986,0.0213672,-0.00108775,0.00124103,0.446426,0.346976,0.426436,0.431124,nan,nan,nan,nan,
+window,base,added,high,both,12,32,40,36,-0.00944382,0.0326208,-0.00139587,0.000942667,0.524753,0.358714,0.48637,0.497792,nan,nan,nan,nan,
+window,base,added,high,both,12,40,48,36,0.00374774,0.0224384,2.75035e-05,0.000678395,0.638107,0.440377,0.529705,0.529711,nan,nan,nan,nan,
+window,base,added,high,both,12,48,56,36,-0.0103759,0.0278969,-0.0276255,0.0375223,0.700704,0.451242,0.65552,0.660442,nan,nan,nan,nan,
+coda,base,added,high,both,12,20.99,56,36,-0.00184399,0.0169995,-0.00071996,0.000414492,0.490898,0.165228,0.474415,0.477651,8.40065e-06,nan,nan,nan,
+window,base,added,high,both,18,8,16,36,-1.85244e-05,0.0104836,0.00058515,0.000718962,0.133628,0.225044,0.0988458,0.0993767,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,18,16,24,36,0.00109452,0.00970889,-0.000400005,0.000202081,0.114576,0.251942,0.00960086,0.0102917,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,18,24,32,36,-0.00228853,0.0172851,1.58092e-05,0.000230509,0.204834,0.29462,0.0777742,0.0777756,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,18,32,40,36,0.0073341,0.0253437,0.000725779,0.0006928,0.394514,0.329026,0.375185,0.378806,nan,nan,nan,nan,
+window,base,added,high,both,18,40,48,36,-0.00155589,0.0263276,0.000841754,0.000897953,0.538877,0.295899,0.486629,0.492837,nan,nan,nan,nan,
+window,base,added,high,both,18,48,56,36,-0.00701881,0.0287994,-0.000753699,0.00158759,0.766083,0.448611,0.698396,0.702506,nan,nan,nan,nan,
+coda,base,added,high,both,18,28.49,56,36,-0.000748127,0.0184726,0.000173651,0.000473588,0.508368,0.273562,0.469491,0.469704,4.19622e-07,nan,nan,nan,
+window,base,added,high,both,24,8,16,36,0.000418821,0.00353579,0.000313153,0.000343209,0.0744034,0.102025,0.0560071,0.0562108,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,24,16,24,36,0.00208006,0.00783119,0.000718588,0.000476757,0.214133,0.274292,0.15899,0.160655,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,24,24,32,36,-0.00460563,0.0131042,-0.000308774,0.000126483,0.113928,0.225847,0.00837505,0.00913353,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,24,32,40,36,-0.0070465,0.0229436,-0.000210193,0.000247849,0.224411,0.246919,0.127314,0.127702,nan,nan,nan,nan,直達波を含む
+window,base,added,high,both,24,40,48,36,0.00591051,0.0274402,-0.00135998,0.000838048,0.534028,0.396399,0.473575,0.490542,nan,nan,nan,nan,
+window,base,added,high,both,24,48,56,36,-0.000974221,0.0315731,-0.00108707,0.00125502,0.655094,0.381658,0.579131,0.590838,nan,nan,nan,nan,
+coda,base,added,high,both,24,35.98,56,36,0.00276683,0.0214055,-0.0011022,0.000769911,0.515439,0.27252,0.434857,0.446277,1.97798e-05,nan,nan,nan,
+window,base_free,added_free,high,both,12,8,16,36,0.000423971,0.0046951,0.000124648,0.000402759,0.0722907,0.0959899,0.0320879,0.0321133,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,12,16,24,36,-0.00159955,0.00972759,0.000409033,0.000905443,0.279391,0.259748,0.227385,0.227758,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,12,24,32,36,0.000202388,0.0254203,-0.00500438,0.00123797,0.478125,0.338422,0.440751,0.530432,nan,nan,nan,nan,
+window,base_free,added_free,high,both,12,32,40,36,0.010904,0.0337482,-0.00282043,0.000602201,0.452295,0.326521,0.410949,0.464241,nan,nan,nan,nan,
+window,base_free,added_free,high,both,12,40,48,36,-0.0052083,0.0313384,-0.00387737,0.00113281,0.661318,0.373441,0.650318,0.734753,nan,nan,nan,nan,
+window,base_free,added_free,high,both,12,48,56,36,-0.00381776,0.0291715,-0.00327788,0.0023737,0.805495,0.39587,0.785845,0.841461,nan,nan,nan,nan,
+coda,base_free,added_free,high,both,12,19.59,56,36,-0.000338182,0.0180252,-0.0034327,0.000882142,0.521578,0.203767,0.506667,0.560858,0.000198164,nan,nan,nan,
+window,base_free,added_free,high,both,18,8,16,36,0.00723522,0.0177731,0.001746,0.00139373,0.397725,0.464077,0.190643,0.194586,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,18,16,24,36,0.00126878,0.00946553,-0.000548024,0.00046876,0.173706,0.252994,0.0677706,0.0688664,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,18,24,32,36,0.00261819,0.0278092,-0.000939488,0.00258929,0.634544,0.414622,0.526991,0.529946,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,18,32,40,36,-0.00239609,0.0337179,-0.00192569,0.000939949,0.634772,0.385612,0.616702,0.632742,nan,nan,nan,nan,
+window,base_free,added_free,high,both,18,40,48,36,0.00466677,0.0294779,-0.00334578,0.000675196,0.632568,0.400919,0.598229,0.672764,nan,nan,nan,nan,
+window,base_free,added_free,high,both,18,48,56,36,0.00225736,0.0300728,0.00061858,0.0382107,0.765714,0.456304,0.74516,0.747647,nan,nan,nan,nan,
+coda,base_free,added_free,high,both,18,26.36,56,36,0.00364643,0.0257415,-0.00170707,0.000724578,0.624217,0.199834,0.626288,0.639933,4.63456e-05,nan,nan,nan,
+window,base_free,added_free,high,both,24,8,16,36,-0.000651729,0.00452226,-0.000131175,0.000722098,0.0623292,0.10194,0.0567948,0.0568238,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,24,16,24,36,0.00291312,0.0120706,0.000455466,0.000790715,0.216157,0.247234,0.197652,0.198287,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,24,24,32,36,-0.00157838,0.0154719,-0.00129328,0.0005901,0.16438,0.246404,0.0932612,0.103705,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,24,32,40,36,-0.00707508,0.033381,-0.00226401,0.000739045,0.530573,0.408281,0.518636,0.546449,nan,nan,nan,nan,直達波を含む
+window,base_free,added_free,high,both,24,40,48,36,-0.00419865,0.0280294,-0.00178582,0.00142994,0.654213,0.38166,0.639114,0.658697,nan,nan,nan,nan,
+window,base_free,added_free,high,both,24,48,56,36,0.0115736,0.027839,-0.001595,0.0366479,0.687693,0.359011,0.672943,0.692337,nan,nan,nan,nan,
+coda,base_free,added_free,high,both,24,33.12,56,36,-0.00456243,0.0244934,-0.00187751,0.000965682,0.612479,0.29197,0.600079,0.622796,6.18663e-05,nan,nan,nan,
+amplitude,plain,base,high,vertical,4,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.915805,0.117142,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,high,vertical,8,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.855791,0.175676,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,high,vertical,12,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.81869,0.166972,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,high,vertical,16,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.784758,0.158748,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,high,vertical,20,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.72403,0.163007,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,high,vertical,24,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.713093,0.140698,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,high,vertical,28,nan,nan,16,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.684751,0.124676,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,base,high,vertical,32,nan,nan,14,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.650617,0.14563,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+attenuation_length,plain,base,high,vertical,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,41.97,ln(振幅の比) の距離への傾きから求めた l（エネルギーの減衰の長さ）
+amplitude,plain,added,high,vertical,4,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.896462,0.113156,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,high,vertical,8,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.827911,0.180611,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,high,vertical,12,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.786937,0.145196,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,high,vertical,16,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.750392,0.165653,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,high,vertical,20,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.68315,0.169752,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,high,vertical,24,nan,nan,18,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.656081,0.152756,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,high,vertical,28,nan,nan,16,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.619219,0.153529,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+amplitude,plain,added,high,vertical,32,nan,nan,14,nan,nan,nan,nan,nan,nan,nan,nan,nan,0.582736,0.15202,nan,ratio_mean は ln(振幅の比) の平均の exp，ratio_std は ln(比) の標準偏差
+attenuation_length,plain,added,high,vertical,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,32.8976,ln(振幅の比) の距離への傾きから求めた l（エネルギーの減衰の長さ）
+predicted_rayleigh,base,added,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.000765119,加えたクラック．深さごとの平均的な波の速度変化 × 一様な半無限体のレイリー波の感度
+predicted_layer_P,base,added,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00247282,深さ 0.5–5 の平均
+predicted_layer_S,base,added,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00431915,深さ 0.5–5 の平均
+predicted_rayleigh,plain,base,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00165124,base のクラック（地表だけとの比較）．深さごとの平均的な波の速度変化 × 一様な半無限体のレイリー波の感度
+predicted_layer_P,plain,base,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00621315,深さ 0.5–5 の平均
+predicted_layer_S,plain,base,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.0109398,深さ 0.5–5 の平均
+predicted_rayleigh_path,base,added,high,,12,nan,nan,18,nan,0.000297752,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.000196055,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,high,,12,nan,nan,18,nan,0.00296559,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00260035,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,base,added,high,,18,nan,nan,18,nan,0.000254333,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.000246627,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,high,,18,nan,nan,18,nan,0.00211607,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00246652,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,base,added,high,,24,nan,nan,18,nan,0.000183648,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.000255715,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+predicted_rayleigh_path,plain,base,high,,24,nan,nan,18,nan,0.00151745,nan,nan,nan,nan,nan,nan,nan,nan,nan,-0.00220273,組ごとに，震源と観測点の間（x の範囲）にあるクラックだけで密度を数えた見積もりの平均と標準偏差（dvv_std）
+mean_free_path_P,,,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,4.23701,全空間で密度 0.1 のときの平均自由行程（coherent_wave）．レイリー波の減衰の長さと同じものではない
+mean_free_path_S,,,high,,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,nan,2.96597,全空間で密度 0.1 のときの平均自由行程（coherent_wave）．レイリー波の減衰の長さと同じものではない
+full_space,base,add10,low,both,12,8,16,nan,nan,nan,-0.00850661,nan,nan,nan,0.200787,0.206196,0.000562,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,12,16,24,nan,nan,nan,-0.0126327,nan,nan,nan,0.29745,0.324091,0.002332,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,12,24,32,nan,nan,nan,-0.0144451,nan,nan,nan,0.367294,0.422254,0.003598,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,12,32,40,nan,nan,nan,-0.00658426,nan,nan,nan,0.482794,0.497467,0.000742,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,12,40,48,nan,nan,nan,0.000202728,nan,nan,nan,0.43304,0.433064,1e-06,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,12,48,56,nan,nan,nan,-0.000869348,nan,nan,nan,0.470407,0.471004,1.5e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,12,16,56,nan,nan,nan,-0.00445106,nan,nan,nan,0.421121,0.429205,0.000339,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,18,8,16,nan,nan,nan,-0.0216489,nan,nan,nan,0.258451,0.29066,0.004876,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,18,16,24,nan,nan,nan,-0.0145046,nan,nan,nan,0.360367,0.391706,0.00199,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,18,24,32,nan,nan,nan,-0.0101106,nan,nan,nan,0.428413,0.454277,0.001363,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,18,32,40,nan,nan,nan,-0.00805632,nan,nan,nan,0.443926,0.46879,0.000833,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,18,40,48,nan,nan,nan,-0.00773265,nan,nan,nan,0.490032,0.522762,0.000893,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,18,48,56,nan,nan,nan,-0.00571983,nan,nan,nan,0.510749,0.535051,0.000501,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,low,both,18,16,56,nan,nan,nan,-0.00749665,nan,nan,nan,0.462061,0.487804,0.000767,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,12,8,16,nan,nan,nan,-0.0112292,nan,nan,nan,0.21667,0.25654,0.001708,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,12,16,24,nan,nan,nan,-0.00678991,nan,nan,nan,0.247564,0.278833,0.000731,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,12,24,32,nan,nan,nan,-0.00763094,nan,nan,nan,0.440919,0.498565,0.001279,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,12,32,40,nan,nan,nan,-0.00534406,nan,nan,nan,0.527067,0.566239,0.000603,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,12,40,48,nan,nan,nan,-0.00209808,nan,nan,nan,0.606476,0.614283,8.5e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,12,48,56,nan,nan,nan,-0.0012039,nan,nan,nan,0.682143,0.684908,2.4e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,12,16,56,nan,nan,nan,-0.00392854,nan,nan,nan,0.489814,0.509441,0.000289,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,18,8,16,nan,nan,nan,-0.00466692,nan,nan,nan,0.150655,0.158819,0.000401,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,18,16,24,nan,nan,nan,-0.00805933,nan,nan,nan,0.276098,0.320706,0.000978,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,18,24,32,nan,nan,nan,-0.00481676,nan,nan,nan,0.35261,0.379468,0.000363,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,18,32,40,nan,nan,nan,-0.00484889,nan,nan,nan,0.41967,0.459324,0.000374,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,18,40,48,nan,nan,nan,-0.00387666,nan,nan,nan,0.548406,0.577211,0.000278,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,18,48,56,nan,nan,nan,-0.00218751,nan,nan,nan,0.592277,0.603812,8.9e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,middle,both,18,16,56,nan,nan,nan,-0.00387398,nan,nan,nan,0.461918,0.487007,0.000254,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,12,8,16,nan,nan,nan,-0.00220766,nan,nan,nan,0.303166,0.308388,5.8e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,12,16,24,nan,nan,nan,-0.00169409,nan,nan,nan,0.328512,0.335058,3.6e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,12,24,32,nan,nan,nan,-0.00178021,nan,nan,nan,0.340978,0.355136,3.8e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,12,32,40,nan,nan,nan,-0.000697097,nan,nan,nan,0.462377,0.465349,6e-06,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,12,40,48,nan,nan,nan,-0.0022472,nan,nan,nan,0.688169,0.714901,6.9e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,12,48,56,nan,nan,nan,-0.00191297,nan,nan,nan,0.635775,0.667915,5.2e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,12,16,56,nan,nan,nan,-0.00164544,nan,nan,nan,0.464371,0.477745,3.5e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,18,8,16,nan,nan,nan,-0.000758969,nan,nan,nan,0.221032,0.221794,1e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,18,16,24,nan,nan,nan,-0.00101186,nan,nan,nan,0.34949,0.352036,1.5e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,18,24,32,nan,nan,nan,-0.00173628,nan,nan,nan,0.399461,0.412075,4.3e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,18,32,40,nan,nan,nan,-0.00070409,nan,nan,nan,0.443212,0.446337,7e-06,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,18,40,48,nan,nan,nan,-0.00127429,nan,nan,nan,0.534951,0.547926,2.2e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,18,48,56,nan,nan,nan,-0.000603494,nan,nan,nan,0.641438,0.644555,5e-06,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv
+full_space,base,add10,high,both,18,16,56,nan,nan,nan,-0.000981964,nan,nan,nan,0.48783,0.493845,1.3e-05,nan,nan,nan,全空間（地表なし），円周上の全観測点と 2 成分をまとめた相関．scratch/mechanisms/table.csv

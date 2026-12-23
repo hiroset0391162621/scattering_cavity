@@ -1,0 +1,13 @@
+first,second,band,wave,distance,dvv,spread,correlation
+base,addsmall,low,P,6,-0.000140367,0.00837824,0.999943
+base,addsmall,low,P,12,-0.0139228,0.00508462,0.999792
+base,addsmall,low,S,6,-0.00497066,0.00739171,0.9999
+base,addsmall,low,S,12,-0.0201474,0.00200199,0.992758
+base,addsmall,middle,P,6,-0.0198188,0.0127604,0.999379
+base,addsmall,middle,P,12,-0.0199606,0.00482873,0.999869
+base,addsmall,middle,S,6,-0.00310793,0.003785,0.999759
+base,addsmall,middle,S,12,-0.00940671,0.00289637,0.999017
+base,addsmall,high,P,6,-0.0033474,0.00404667,0.999764
+base,addsmall,high,P,12,-0.0052801,0.00486773,0.997808
+base,addsmall,high,S,6,-0.00190055,0.00230874,0.999511
+base,addsmall,high,S,12,-0.00754835,0.00440495,0.998715

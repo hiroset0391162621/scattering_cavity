@@ -985,9 +985,652 @@ def twod_sources():
     save(c, 'twod_sources')
 
 
+# ---------- 合成波形による試験のまとめ（最初の共有ページ）----------
+
+S_PEN, P_PEN = f'0.8p,{DARK}', f'0.8p,{DARK},3_2:0'                      # このページの図 1 と同じく，実線が S 波，破線が P 波
+
+
+def walk(k, x0, y0, reach, steps, seed, mean=0.7, kinds=None, pen=S_PEN, leave=False, first=None):
+    """震源 (x0, y0) から出たエネルギーの粒の道筋（模式図）．散乱のたびに向きを選び直す．kinds は区間ごとの波の種類（'P' か 'S'）．
+
+    leave なら，最後の区間を半径 reach の外まで延ばす．
+    """
+    rng = np.random.default_rng(seed)
+    points = [np.array([x0, y0])]
+    for step in range(steps):
+        for _ in range(200):
+            angle, length = rng.uniform(0, 2 * np.pi), mean * rng.uniform(0.6, 1.5)
+            if step == 0 and first is not None:
+                angle = np.radians(first + rng.uniform(-15, 15))
+            q = points[-1] + length * np.array([np.cos(angle), np.sin(angle)])
+            far = np.hypot(*(q - [x0, y0]))
+            if (far < reach - 0.12) or (leave and step == steps - 1 and far < reach + 0.5):
+                break
+        if leave and step == steps - 1:
+            away = (points[-1] - [x0, y0]) / max(np.hypot(*(points[-1] - [x0, y0])), 1e-6)
+            q = points[-1] + (reach + 0.45 - np.hypot(*(points[-1] - [x0, y0]))) * away
+        points.append(q)
+    points = np.array(points)
+    for j in range(steps):
+        style = pen if kinds is None else (P_PEN if kinds[j] == 'P' else S_PEN)
+        if j == steps - 1:
+            k.arrow(*points[j], *points[j + 1], pen=style)
+        else:
+            k.line(points[j:j + 2, 0], points[j:j + 2, 1], style)
+    k.mark(points[1:-1, 0], points[1:-1, 1], 'c0.1c', fill=INK, pen=None)
+    return points
+
+
+def first_two_stage():
+    """二段階の方法（6 節）．(a) 第 1 段階のモデル，(b) 当てはめる包絡線と時刻の範囲，(c) 第 2 段階の比べ方．
+
+    (b) と (c) は保存してある結果（空のクラックの合成波形，断層型の震源）から描く．新しい波の計算はしない．
+    """
+    import validation.envelope_data as data
+    from observations.compare import Cracks
+    from observations.theory_grid import load as load_table
+    from validation import two_stage
+    c = Canvas(17.0, 9.35)
+    k = Sketch(c, 3)
+    fig = c.fig
+    c.write(0.3, 8.97, 'Two-stage method: what each stage assumes and compares', 9, bold=True)
+    # (a) 第 1 段階のモデル：S 波だけ，等方散乱，端のない媒質
+    c.write(0.3, 8.15, '(a) Stage 1: the model', 8.5)
+    cx, cy, unit = 2.55, 5.95, 0.073
+    turn = np.linspace(0, 2 * np.pi, 241)
+    for radius in data.RINGS:
+        k.line(cx + unit * radius * np.cos(turn), cy + unit * radius * np.sin(turn), f'0.5p,{GREY},1_1.5:0')
+    for seed, steps, first in ((5, 4, 75), (12, 5, 200), (21, 4, 320)):
+        walk(k, cx, cy, 2.0, steps, seed, mean=0.6, first=first)
+    k.mark(cx, cy, **STAR)
+    for angle in np.radians(np.arange(0, 360, 45)):                      # 等方散乱を表す小さい図
+        k.arrow(4.75 + 0.07 * np.cos(angle), 7.35 + 0.07 * np.sin(angle), 4.75 + 0.33 * np.cos(angle), 7.35 + 0.33 * np.sin(angle), pen=f'0.6p,{INK}')
+    k.mark(4.75, 7.35, 'c0.1c', fill=INK, pen=None)
+    c.write(4.75, 6.82, 'isotropic', 7, 'MC', colour=GREY)
+    c.write(0.35, 4.05, 'dotted: receivers at 6 to 24', 7, colour=GREY)
+    notes(c, 0.3, 3.45, ('S waves only; each scattering sends the', 'energy in any direction with the same', 'chance (isotropic); the medium has no',
+                         'edge (two-dimensional radiative transfer,', 'convolved with the source pulse)'))
+    # (b) 当てはめる包絡線と，使う時刻の範囲（空のクラック，中間の帯域，断層型の震源）
+    c.write(5.9, 8.15, '(b) Stage 1: the envelopes fitted', 8.5)
+    d = data.observed('dry', 'middle', SOURCE := 'couple')
+    speed, width = two_stage.theory('dry', d)['velocity_S'], two_stage.duration(d)
+    t, top = d['time'], d['energy'].max()
+    c.move(7.05, 4.45)
+    view = dict(region=[-8, 74, 2e-4, 2.5], projection='X3.9c/3.3cl')
+    fig.basemap(frame=['WSrt', 'xa20f10+lTime (a / V@-S@-)', 'ya1pf3+lEnergy density / largest'], **view)
+    fig.plot(x=[two_stage.LATEST] * 2, y=[2e-4, 2.5], pen=f'0.5p,{GREY},3_2:0', **view)
+    fig.text(x=two_stage.LATEST + 1.5, y=1.0, text='56', font=f'7p,{FONT},{GREY}', justify='ML', **view)
+    for radius, energy in zip(d['radii'], d['energy']):
+        y = np.maximum(energy / top, 1e-12)
+        used = (t > radius / speed - 0.5 * width) & (t < two_stage.LATEST)
+        fig.plot(x=t, y=y, pen=f'0.5p,{GREY}', **view)
+        fig.plot(x=t[used], y=y[used], pen=f'1.3p,{DRY}', **view)
+    fig.text(x=13, y=1.45, text='distance 6', font=f'7p,{FONT},{INK}', justify='ML', **view)
+    fig.text(x=27, y=0.0105, text='24', font=f'7p,{FONT},{INK}', justify='ML', **view)
+    notes(c, 5.9, 3.45, ('envelopes of the shear source at distances', '6, 12, 18 and 24 (top to bottom), layouts', 'averaged; fitted from just before the S',
+                         'arrival to time 56 (thick); unknowns in', 'each band: mean free path, absorption', 'time and amplitude'))
+    # (c) 第 2 段階：第 1 段階の平均自由行程と，クラックの理論の輸送平均自由行程
+    c.write(11.75, 8.15, '(c) Stage 2: the crack theory', 8.5)
+    fitted = [r for r in table(two_stage.RESULTS / 'two_stage_fit.csv') if r['case'] == 'dry']
+    omega = np.array([float(r['omega']) for r in fitted])
+    slow = np.array([float(r['theory_velocity_S']) for r in fitted])
+    path = np.array([float(r['path']) for r in fitted])
+    model = Cracks(load_table()['空'])
+    c.move(12.85, 4.45)
+    view = dict(region=[0.85, 5.3, 2, 22], projection='X3.6cl/3.3cl')
+    fig.basemap(frame=['WSrt', 'x' + sf.ticks((1, 2, 4), (1.5, 3, 5)) + '+lAngular frequency (V@-S@- / a)',
+                       'y' + sf.ticks((2, 5, 10, 20), (3, 4, 6, 7, 8, 9)) + '+lMean free path (a)'], **view)
+    w = np.exp(np.linspace(np.log(0.9), np.log(4.9), 80))
+    speeds = np.interp(np.log(w), np.log(omega), slow)
+    for half, density, pen in ((0.5, 0.1, f'0.8p,{GREY},4_2:0'), (2.0, 0.1, f'0.8p,{GREY},4_2:0'), (1.0, 0.1, f'0.8p,{INK}'), (0.933, 0.0812, f'1.4p,{DRY}')):
+        fig.plot(x=w, y=model.at(density, w * half / speeds)[0] * half, pen=pen, **view)
+    for x, y in zip(omega, path):
+        fig.plot(x=[x, x], y=[y * np.exp(-0.15), y * np.exp(0.15)], pen=f'2.2p,{INK}', **view)
+    fig.plot(x=omega, y=path, style='c0.2c', fill='white', pen=f'0.9p,{INK}', **view)
+    fig.text(x=1.22, y=16.0, text='a = 0.5', font=f'7p,{FONT},{GREY}', justify='ML', **view)
+    fig.text(x=3.3, y=13.5, text='a = 2', font=f'7p,{FONT},{GREY}', justify='ML', **view)
+    c.key(11.75, 3.45, 'stage 1, bar: tolerance of 0.15 (log)', style='c0.2c', fill='white', pen=f'0.9p,{INK}', length=0.3, size=7.5)
+    c.key(11.75, 3.11, 'kept: a 0.93, density 0.081', pen=f'1.4p,{DRY}', length=0.5, size=7.5)
+    c.key(11.75, 2.77, 'true values: a 1, density 0.10', pen=f'0.8p,{INK}', length=0.5, size=7.5)
+    c.key(11.75, 2.43, 'a 0.5 and a 2, density 0.10', pen=f'0.8p,{GREY},4_2:0', length=0.5, size=7.5)
+    notes(c, 11.75, 2.09, ('curves: transport mean free path of S', 'waves, dry cracks assumed'))
+    k.line([0.3, 16.7], [1.45, 1.45], f'0.4p,{GREY}')
+    c.key(0.3, 1.08, 'path of S-wave energy', pen=S_PEN, length=0.6, size=7.5)
+    c.key(4.3, 1.08, 'scattering', style='c0.1c', fill=INK, length=0.3, size=7.5)
+    c.key(6.5, 1.08, 'source', length=0.3, size=7.5, **STAR)
+    notes(c, 0.3, 0.68, ('(a) is a sketch.  (b) and (c) are drawn from the saved results for the dry cracks ((b): middle band).',
+                         'Kept: within the tolerance in all three bands.'), step=0.32)
+    save(c, 'first_two_stage')
+
+
+def first_one_stage():
+    """一段階の方法（7 節）．(a) モデル，(b) 使う包絡線と時刻の範囲，(c) 基本の場合の未知数，(d) 加えた未知数と領域の半径の候補．
+
+    (b) は保存してある包絡線（空のクラック，中間の帯域，距離 12）から描く．新しい波の計算はしない．
+    """
+    import validation.envelope_data as data
+    from validation import one_stage, two_stage
+    c = Canvas(17.0, 12.9)
+    k = Sketch(c, 3)
+    fig = c.fig
+    turn = np.linspace(0, 2 * np.pi, 241)
+    c.write(0.3, 12.52, 'One-stage method: the model, the data and the unknowns', 9, bold=True)
+    # (a) モデル：P 波と S 波のエネルギーの粒．クラックのある円の外へ出た粒は戻らない
+    c.write(0.3, 11.85, '(a) The model', 8.5)
+    cx, cy, unit = 2.45, 9.75, 0.041
+    k.circle(cx, cy, unit * data.RADIUS, fill='#ecebe6', pen=f'0.7p,{GREY},4_2:0')
+    for radius in data.RINGS:
+        k.line(cx + unit * radius * np.cos(turn), cy + unit * radius * np.sin(turn), f'0.5p,{GREY},1_1.5:0')
+    walk(k, cx, cy, unit * data.RADIUS, 5, 8, mean=0.55, kinds='PSSPS', first=40)
+    walk(k, cx, cy, unit * data.RADIUS, 4, 30, mean=0.6, kinds='SSPS', first=170)
+    walk(k, cx, cy, unit * data.RADIUS, 4, 17, mean=0.6, kinds='PPSS', first=285, leave=True)
+    k.mark(cx, cy, **STAR)
+    c.write(4.4, 11.45, 'cracks within', 7, colour=GREY)
+    c.write(4.4, 11.15, 'radius 40', 7, colour=GREY)
+    notes(c, 0.3, 7.15, ('energy particles of P and S waves; at each', 'scattering the wave type and the direction', 'are drawn from the crack theory; a particle',
+                         'that leaves the cracked region does not', 'return; energy moves at the group speed', 'of the mean wave'))
+    # (b) データ：P 波の到着から記録の終わりまでの包絡線（空のクラック，中間の帯域，距離 12）
+    c.write(5.9, 11.85, '(b) The data', 8.5)
+    both = {source: data.observed('dry', 'middle', source) for source in ('explosion', 'couple')}
+    top = max(d['energy'][1].max() for d in both.values())
+    c.move(7.05, 8.15)
+    view = dict(region=[-8, 74, 0.02, 4.5], projection='X3.9c/3.3cl')
+    fig.basemap(frame=['WSrt', 'xa20f10+lTime (a / V@-S@-)', 'y' + sf.ticks((0.03, 0.1, 0.3, 1), (0.02, 0.05, 0.2, 0.5, 2, 3, 4)) + '+lEnergy density / largest'], **view)
+    for source, dash in (('explosion', ''), ('couple', ',5_2:0')):
+        d = both[source]
+        t, y = d['time'], np.maximum(d['energy'][1] / top, 1e-12)
+        used = t > 12.0 / data.UNIT.vp - 0.5 * two_stage.duration(one_stage.main_pulse(d))
+        fig.plot(x=t, y=y, pen=f'0.5p,{GREY}', **view)
+        fig.plot(x=t[used], y=y[used], pen=f'1.3p,{DRY}{dash}', **view)
+    for when, name in ((12.0 / data.UNIT.vp, 'P'), (12.0 / float(two_stage.theory('dry', both['couple'])['velocity_S']), 'S')):
+        fig.plot(x=[when, when], y=[3.2, 4.5], pen=f'0.8p,{INK}', **view)
+        fig.text(x=when, y=2.45, text=name, font=f'7p,{FONT},{INK}', justify='MC', **view)
+    c.key(5.9, 7.15, 'explosion', pen=f'1.3p,{DRY}', length=0.6, size=7.5)
+    c.key(8.3, 7.15, 'shear source', pen=f'1.3p,{DRY},5_2:0', length=0.6, size=7.5)
+    notes(c, 5.9, 6.81, ('envelopes at four distances in three', 'bands, layouts averaged (shown: distance', '12, middle band, dry cracks); used from',
+                         'the P arrival to the end of the record', '(thick); one amplitude is fitted for each', 'source and band'))
+    # (c) 基本の場合（7.2 節）の未知数：半長と密度の格子，中身
+    c.write(11.75, 11.85, '(c) Unknowns of the basic case', 8.5)
+    c.move(12.85, 8.15)
+    view = dict(region=[0.44, 2.28, 0.0215, 0.465], projection='X3.6cl/3.3cl')
+    fig.basemap(frame=['WSrt', 'x' + sf.ticks((0.5, 1, 2), (0.7, 1.4)) + '+lHalf-length a', 'y' + sf.ticks((0.025, 0.05, 0.1, 0.2, 0.4)) + '+lCrack density'], **view)
+    halves, densities = np.meshgrid(0.5 * 4 ** (np.arange(11) / 10), 0.025 * 16 ** (np.arange(11) / 10))
+    fig.plot(x=halves.ravel(), y=densities.ravel(), style='c0.1c', fill=GREY, **view)
+    fig.plot(x=[1.0], y=[0.1], style='x0.3c', pen=f'1.4p,{ACCENT}', **view)
+    c.key(11.75, 7.15, 'model computed (11 @~\264@~ 11, interpolated)', style='c0.1c', fill=GREY, length=0.3, size=7.5)
+    c.key(11.75, 6.81, 'values of the synthetic waveforms', style='x0.26c', pen=f'1.4p,{ACCENT}', length=0.3, size=7.5)
+    notes(c, 11.75, 6.47, ('repeated for three assumed fillings:', 'dry, gas (C = 1) and liquid; the P share', 'of each source, no absorption and the',
+                           'region radius 40 are taken as known'))
+    # (d) 加えた未知数（7.3 節）と，領域の半径の候補（7.4 節．縮尺どおり）
+    k.line([0.3, 16.7], [4.82, 4.82], f'0.4p,{GREY}')
+    c.write(0.3, 4.4, '(d) Unknowns added one after another, and the candidates for the radius of the cracked region', 8.5)
+    notes(c, 0.3, 3.72, ('+ P share of the energy radiated by each source: one value for each source, between 0 and 1',
+                        '+ absorption: one strength in each band, the same for P and S waves and everywhere',
+                        '+ radius of the cracked region: one value for all bands and sources, chosen from the',
+                        '   candidates 28.3, 33.6, 40, 47.6, 56.6 and 80 (the synthetic waveforms have 40)'), step=0.4)
+    cx, cy, unit = 14.45, 2.2, 0.0218
+    for radius in one_stage.REGIONS[list(one_stage.FITTED)]:
+        true = abs(radius - data.RADIUS) < 1e-6
+        k.line(cx + unit * radius * np.cos(turn), cy + unit * radius * np.sin(turn), f'1.3p,{DARK}' if true else f'0.6p,{GREY},4_2:0')
+    for radius in data.RINGS:
+        k.line(cx + unit * radius * np.cos(turn), cy + unit * radius * np.sin(turn), f'0.4p,{GREY},1_1.5:0')
+    k.mark(cx, cy, style='a0.22c', fill=ACCENT, pen=f'0.3p,{INK}')
+    for radius, name, angle in ((28.3, '28.3', 180.0), (40.0, '40 (true)', 139.0), (80.0, '80', 144.0)):
+        q = np.radians(angle)
+        k.line([cx + unit * radius * np.cos(q), 12.35], [cy + unit * radius * np.sin(q)] * 2, f'0.4p,{GREY}')
+        c.write(12.28, cy + unit * radius * np.sin(q), name, 7, 'MR')
+    k.line([0.3, 10.2], [1.45, 1.45], f'0.4p,{GREY}')
+    c.key(0.3, 1.08, 'S-wave energy', pen=S_PEN, length=0.6, size=7.5)
+    c.key(3.1, 1.08, 'P-wave energy', pen=P_PEN, length=0.6, size=7.5)
+    c.key(5.9, 1.08, 'scattering', style='c0.1c', fill=INK, length=0.3, size=7.5)
+    c.key(7.9, 1.08, 'source', length=0.3, size=7.5, **STAR)
+    notes(c, 0.3, 0.68, ('(a) is a sketch (region and receiver circles to scale).  (b) is drawn from the saved', 'waveforms.  (d) is to scale; dotted circles: receivers at 6 to 24.'), step=0.32)
+    save(c, 'first_one_stage')
+
+
+def first_resampling():
+    """配置の選び直しで求める推定値の幅（8.1 節）．(a) 6 通りの配置，(b) 重複を許した選び直し，(c) 選び直すたびに推定をやり直して幅を求める．
+
+    (a) は計算に使った配置（縮尺どおり）．(c) の分布は模式図．新しい計算はしない．
+    """
+    from math import factorial
+    c = Canvas(17.0, 8.6)
+    k = Sketch(c, 3)
+    c.write(0.3, 8.22, 'Ranges of the estimates: the six layouts are selected again', 9, bold=True)
+    # (a) 6 通りの配置
+    c.write(0.3, 7.55, '(a) The six layouts', 8.5)
+    for seed in range(1, 7):
+        x0, y0 = 1.05 + 1.5 * ((seed - 1) % 3), 6.2 - 1.6 * ((seed - 1) // 3)
+        layout_disc(c, x0, y0, 0.66, seed)
+        c.write(x0 - 0.68, y0 + 0.62, str(seed), 7.5, 'MC', bold=True)
+    notes(c, 0.3, 3.45, ('about 500 cracks in each, the same', 'density, different random numbers'))
+    # (b) 重複を許して 6 つを選び直す．462 通りをすべて数え，起こる確率を重みにする
+    c.write(5.6, 7.55, '(b) Selected again, repeats allowed', 8.5)
+    sets = ((1, 2, 3, 4, 5, 6), (1, 1, 2, 4, 5, 6), (2, 2, 2, 5, 5, 6), (3, 3, 3, 3, 3, 3))
+    for row, chosen in enumerate(sets):
+        y0 = 6.55 - 0.72 * row
+        for col, seed in enumerate(chosen):
+            x0 = 5.85 + 0.5 * col
+            repeated = chosen.count(seed) > 1
+            k.box(x0 - 0.21, y0 - 0.21, x0 + 0.21, y0 + 0.21, fill='#d9d7cf' if repeated else 'white', pen=f'0.5p,{INK}')
+            c.write(x0, y0, str(seed), 7.5, 'MC')
+        counts = [chosen.count(seed) for seed in set(chosen)]
+        chance = factorial(6) / np.prod([factorial(n) for n in counts]) / 6 ** 6
+        c.write(8.95, y0, f'probability {chance:.4f}' if chance > 1e-4 else f'probability {chance:.5f}', 7.5)
+    c.write(7.1, 3.92, '. . .', 9, 'MC')
+    notes(c, 5.6, 3.45, ('462 different sets (which layout is used', 'how many times); all are counted, each', 'weighted by its probability'))
+    # (c) 選び直すたびに，平均の包絡線から推定をやり直す
+    c.write(11.6, 7.55, '(c) For every set', 8.5)
+    for y0, lines in ((6.35, ('mean envelope of the six selected',)), (5.0, ('estimated again from the start:', 'half-length and density'))):
+        k.box(11.6, y0 - 0.38, 16.6, y0 + 0.38, fill='white', pen=f'0.6p,{INK}')
+        for j, line in enumerate(lines):
+            c.write(14.1, y0 + 0.17 * (len(lines) - 1) - 0.34 * j, line, 7.5, 'MC')
+    k.arrow(14.1, 5.93, 14.1, 5.42)
+    k.arrow(14.1, 4.58, 14.1, 4.07)
+    heights = np.array([0.04, 0.1, 0.3, 0.62, 1.0, 0.86, 0.5, 0.22, 0.09, 0.03])
+    left, base, wide, tall = 12.1, 2.45, 0.4, 1.45
+    share = np.cumsum(heights) / heights.sum()
+    for j, height in enumerate(heights):
+        inside = share[j] > 0.035 and (share[j - 1] if j else 0.0) < 0.965
+        k.box(left + wide * j, base, left + wide * (j + 1) - 0.04, base + tall * height, fill='#8f8d86' if inside else '#d9d7cf', pen=None)
+    k.line([left - 0.15, left + wide * len(heights) + 0.15], [base, base], f'0.6p,{INK}')
+    low, high = left + wide * 1.0, left + wide * 9.0
+    for x in (low, high):
+        k.line([x, x], [base - 0.08, base - 0.3], f'0.8p,{ACCENT}')
+    k.line([low, high], [base - 0.3, base - 0.3], f'0.8p,{ACCENT}')
+    c.write((low + high) / 2, base - 0.55, '95 % range (2.5 % to 97.5 %)', 7.5, 'MC')
+    c.write(left - 0.25, base + tall - 0.35, 'weighted', 7, colour=GREY)
+    c.write(left - 0.25, base + tall - 0.65, 'estimates', 7, colour=GREY)
+    k.arrow(4.95, 5.4, 5.45, 5.4)
+    k.arrow(10.9, 5.4, 11.4, 5.4)
+    k.line([0.3, 16.7], [1.45, 1.45], f'0.4p,{GREY}')
+    notes(c, 0.3, 1.08, ('The same procedure is used for both methods: the two-stage method starts again from the fit of stage 1, the one-stage',
+                        'method looks again for the smallest misfit.  (a) shows the layouts used, to scale; the distribution in (c) is schematic.',
+                        'No new wave calculation.'), step=0.32)
+    save(c, 'first_resampling')
+
+
+def first_ratio():
+    """P 波と S 波の直達波の減衰の比（8.2 節，9.3 節）．(a) 到着の前後の窓，(b) 窓のエネルギーの距離による減り方，(c) 比と，比べる相手．
+
+    (a) と (b) は保存してある波形（空のクラック，中間の帯域）から描く．(c) の数値は共有ページの表の値．新しい波の計算はしない．
+    """
+    import validation.envelope_data as data
+    from validation import two_stage
+    c = Canvas(17.0, 9.6)
+    k = Sketch(c, 3)
+    fig = c.fig
+    c.write(0.3, 9.22, 'Ratio of the attenuation of the direct P and S waves: how it is measured and compared', 9, bold=True)
+    records = {'P': (data.observed('dry', 'middle', 'explosion'), 'radial'), 'S': (data.observed('dry', 'middle', 'couple'), 'transverse')}
+    expected = two_stage.theory('dry', records['S'][0])
+    speeds = {'P': float(expected['velocity_P']), 'S': float(expected['velocity_S'])}
+    dash = {'P': ',5_2:0', 'S': ''}
+    # (a) 到着の前後の窓（震源の波形の半値幅ずつ）
+    c.write(0.3, 8.55, '(a) Windows around the arrivals', 8.5)
+    amounts = {}
+    for name, y0, title in (('P', 6.6, 'explosion, radial'), ('S', 4.45, 'shear source, transverse')):
+        d, part = records[name]
+        t, reach, top = d['time'], two_stage.duration(d), d[part].max()
+        c.move(1.45, y0)
+        view = dict(region=[-8, 74, 2e-3, 6.0], projection='X4.0c/1.6cl')
+        fig.basemap(frame=['WSrt', 'xa20f10' + ('+lTime (a / V@-S@-)' if name == 'S' else ''), 'ya1pf3'], **view)
+        amounts[name] = []
+        for radius, energy in zip(d['radii'], d[part]):
+            y = np.maximum(energy / top, 1e-12)
+            used = abs(t - radius / speeds[name]) <= reach
+            fig.plot(x=t, y=y, pen=f'0.5p,{GREY}', **view)
+            fig.plot(x=t[used], y=y[used], pen=f'1.3p,{DRY}{dash[name]}', **view)
+            amounts[name].append(energy[used].sum())
+        fig.text(x=72, y=2.6, text=title, font=f'7p,{FONT},{INK}', justify='MR', **view)
+    c.write(0.42, 6.3, 'Energy / largest', 7.5, 'MC', angle=90)
+    notes(c, 0.3, 3.45, ('energy within one pulse width before and', 'after the arrival (thick), at the distances', '6, 12, 18 and 24: P waves from the',
+                         'explosion, S waves from the shear source'))
+    # (b) 窓のエネルギー × 距離 の対数を，距離の 1 次式に当てはめる
+    c.write(5.9, 8.55, '(b) Decay with distance', 8.5)
+    c.move(7.05, 4.45)
+    view = dict(region=[3, 27, 0.03, 1.6], projection='X3.9c/3.75cl')
+    fig.basemap(frame=['WSrt', 'xa6f3+lDistance (a)', 'y' + sf.ticks((0.03, 0.1, 0.3, 1), (0.05, 0.2, 0.5)) + '+lDistance @~\264@~ window energy'], **view)
+    paths = {}
+    for name in ('S', 'P'):
+        d = records[name][0]
+        radii, amount = d['radii'], d['radii'] * np.array(amounts[name])
+        slope, level = np.polyfit(radii, np.log(amount), 1)
+        paths[name] = -1 / slope
+        scale = np.exp(level + slope * radii[0])
+        line = np.array([4.5, 25.5])
+        fig.plot(x=line, y=np.exp(level + slope * line) / scale, pen=f'1.3p,{DRY}{dash[name]}', **view)
+        fig.plot(x=radii, y=amount / scale, style='c0.2c', fill='white', pen=f'0.9p,{INK}', **view)
+    fig.text(x=12.2, y=1.12, text=f'S: mean free path {paths["S"]:.1f}', font=f'7p,{FONT},{INK}', justify='ML', **view)
+    fig.text(x=4.2, y=0.075, text=f'P: mean free path {paths["P"]:.1f}', font=f'7p,{FONT},{INK}', justify='ML', **view)
+    notes(c, 5.9, 3.45, ('the slope of the straight line fitted to the', 'logarithm gives an apparent mean free', 'path L for each wave type (values at', 'distance 6 set to 1)'))
+    # (c) 比と，比べる相手
+    c.write(11.75, 8.55, '(c) The ratio and its two partners', 8.5)
+    notes(c, 11.75, 7.95, ('ratio of 1/Q, P @~\270@~ S', '= (V@-P@- / L@-P@-) @~\270@~ (V@-S@- / L@-S@-)'), step=0.4)
+    for y0, head, lines in ((6.35, '1  the theory', ('attenuation of the mean wave by', 'scattering; P measured on the radial,', 'S on the transverse component',
+                                                     'measured 2.6, theory 1.6')),
+                            (4.0, '2  the one-stage model', ('its envelopes measured in the same', 'windows in the same way; total', 'energy on both sides',
+                                                               'measured 2.8, model 2.9'))):
+        k.box(11.75, y0 - 1.05, 16.6, y0 + 0.95, fill='white', pen=f'0.6p,{INK}')
+        c.write(11.95, y0 + 0.62, head, 7.5, bold=True)
+        notes(c, 11.95, y0 + 0.24, lines)
+    k.line([0.3, 16.7], [2.0, 2.0], f'0.4p,{GREY}')
+    c.key(0.3, 1.63, 'P wave', pen=f'1.3p,{DRY},5_2:0', length=0.6, size=7.5)
+    c.key(2.6, 1.63, 'S wave', pen=f'1.3p,{DRY}', length=0.6, size=7.5)
+    c.key(4.9, 1.63, 'energy in the window', style='c0.2c', fill='white', pen=f'0.9p,{INK}', length=0.3, size=7.5)
+    notes(c, 0.3, 1.23, ('Stage 2 with the ratio: for each assumed filling, the largest of the differences (logarithms) of the three mean free paths and of the',
+                        'ratios is made smallest over half-length and density.  (a) and (b) are drawn from the saved waveforms of the dry cracks, middle band;',
+                        'the values in (c) are for the same case, at the true half-length and density.'), step=0.32)
+    save(c, 'first_ratio')
+
+
+def first_random_test():
+    """クラックのない媒質の試験（9 節）．(a) 試験の流れ，(b) 計算の前に決めた判定の基準．
+
+    (b) の横軸は，それぞれの値を「合う」の上限で割ったもの（対数）．数値は共有ページの本文と表の値．計算はしない．
+    """
+    c = Canvas(17.0, 11.6)
+    k = Sketch(c, 3)
+    fig = c.fig
+    c.write(0.3, 11.22, 'Media without cracks solved with the crack model: the test and its criteria', 9, bold=True)
+    # (a) 試験の流れ
+    c.write(0.3, 10.55, '(a) The test', 8.5)
+    boxes = ((0.3, 'synthetic waveforms', ('random media without cracks:', 'exponential and Gaussian types', '(finite differences); reference:',
+                                           'dry and liquid-filled crack groups')),
+             (6.0, 'solved with the crack model', ('same envelopes, bands, time ranges', 'and programs as for the crack', 'synthetics; S speed of stage 1',
+                                                   'measured from the mean wave')),
+             (11.7, 'judged by criteria fixed beforehand', ('each fixed before its calculation,', 'from the values of the crack', 'synthetics with the correct and',
+                                                            'with a wrong filling')))
+    for x0, head, lines in boxes:
+        k.box(x0, 8.05, x0 + 4.9, 10.1, fill='white', pen=f'0.6p,{INK}')
+        c.write(x0 + 0.2, 9.77, head, 7.5, bold=True)
+        notes(c, x0 + 0.2, 9.38, lines)
+    k.arrow(5.3, 9.07, 5.9, 9.07)
+    k.arrow(11.0, 9.07, 11.6, 9.07)
+    # (b) 判定の基準．値 ÷ 「合う」の上限
+    c.write(0.3, 7.5, '(b) The criteria, each divided by the largest value counted as a fit', 8.5)
+    rows = (('two-stage method, stage-2 difference', '0.15', 1.0, None),
+            ('one-stage method, shear source', '0.108', 0.145 / 0.108, '0.145'),
+            ('one-stage method, explosion', '0.095', 0.134 / 0.095, '0.134'),
+            ('one-stage method, both sources', '0.102', 0.202 / 0.102, '0.202'),
+            ('two-stage method with the ratio', '0.328', 0.952 / 0.328, '0.952'),
+            ('mean wave, cracks of stiffness C', '1', 3.45, '3.44, 3.45'),
+            ('mean wave, cracks with a length distribution', '1', 3.48, '3.46 to 3.50'))
+    left, right, base, step = 0.4, 6.0, 3.1, 0.58
+    c.move(7.6, base)
+    view = dict(region=[left, right, 0, len(rows)], projection=f'X9.0cl/{step * len(rows)}c')
+    for j, (name, fit, reject, text) in enumerate(rows):
+        y = len(rows) - 1 - j
+        fig.plot(x=[left, 1, 1, left, left], y=[y + 0.2, y + 0.2, y + 0.62, y + 0.62, y + 0.2], fill='#d9d7cf', **view)
+        fig.plot(x=[reject, right, right, reject, reject], y=[y + 0.2, y + 0.2, y + 0.62, y + 0.62, y + 0.2], fill='#8f8d86', **view)
+        fig.plot(x=[left, right, right, left, left], y=[y + 0.2, y + 0.2, y + 0.62, y + 0.62, y + 0.2], pen=f'0.4p,{INK}', **view)
+        fig.text(x=0.97, y=y + 0.41, text=fit, font=f'7p,{FONT},{INK}', justify='MR', **view)
+        if text:
+            fig.text(x=reject * 0.97, y=y + 0.41, text=text, font=f'7p,{FONT},{INK}', justify='MR', **view)
+    fig.basemap(frame=['S', 'x' + sf.ticks((0.5, 1, 2, 4), (0.4, 0.6, 0.7, 0.8, 0.9, 1.5, 3, 5, 6)) + '+lValue @~\270@~ largest value counted as a fit'], **view)
+    for j, row in enumerate(rows):
+        c.write(7.4, base + step * (len(rows) - 1 - j + 0.41), row[0], 7.5, 'MR')
+    k.line([0.3, 16.7], [1.95, 1.95], f'0.4p,{GREY}')
+    for x0, fill, name in ((0.3, '#d9d7cf', 'fits (mean wave: overlaps)'), (5.2, 'white', 'weak distinction'), (8.7, '#8f8d86', 'does not fit (does not overlap)')):
+        k.box(x0, 1.48, x0 + 0.45, 1.72, fill=fill, pen=f'0.4p,{INK}')
+        c.write(x0 + 0.6, 1.6, name, 7.5)
+    notes(c, 0.3, 1.14, ('Fits: up to the value reached with the correct filling for the crack synthetics (two-stage method: the tolerance of stage 2).',
+                        'Does not fit: from the value reached with a wrong filling.  Mean wave: the value is the gap in units of the tolerance.',
+                        'Numbers in the bars: the criteria themselves.'), step=0.32)
+    save(c, 'first_random_test')
+
+
+def power_law_halves(rng, exponent, low, high, total):
+    """本数が長さの −exponent 乗に比例する分布から，半長の 2 乗の和が total を超えるまで半長を取り出す．"""
+    halves = []
+    while sum(h * h for h in halves) < total:
+        u = rng.uniform()
+        if abs(exponent - 1) < 1e-9:
+            halves.append(low * (high / low) ** u)
+        else:
+            q = 1 - exponent
+            halves.append((low ** q + u * (high ** q - low ** q)) ** (1 / q))
+    return np.array(halves)
+
+
+def first_mean_wave():
+    """平均的な波とクラックの理論の比較（9.4 節，9.5 節）．(a) 平均的な波の測り方，(b) 中身の硬さ C を変えたクラック，
+    (c) 長さに分布のあるクラック，(d) 3 つの段階と許容幅．
+
+    (a) は保存してある波形（空のクラック，断層型の震源）から描く．(b)，(c) は模式図（(c) の長さは縮尺どおり）．新しい波の計算はしない．
+    """
+    import validation.envelope_data as data
+    from validation import random_medium as rm
+    c = Canvas(17.0, 12.6)
+    k = Sketch(c, 3)
+    fig = c.fig
+    c.write(0.3, 12.22, 'Mean wave compared with the crack theory: what is measured and which cracks are searched', 9, bold=True)
+    # (a) 平均的な波：観測点の円と配置について平均した波．振幅の減り方から平均自由行程，位相の遅れから速度
+    c.write(0.3, 11.55, '(a) The mean wave', 8.5)
+    ratio = rm.coherent('dry', 'couple')
+    waves = rm.mean_wave('dry', 'couple', ratio)
+    radii = np.array(list(data.RINGS), dtype=float)
+    c.move(1.45, 7.75)
+    view = dict(region=[0, 34, 0.02, 1.4], projection='X3.9c/3.3cl')
+    fig.basemap(frame=['WSrt', 'x' + sf.ticks((0, 6, 12, 18, 24), (3, 9, 15, 21)) + '+lDistance (a)',
+                       'y' + sf.ticks((0.03, 0.1, 0.3, 1), (0.02, 0.05, 0.2, 0.5)) + '+lMean wave / homogeneous'], **view)
+    fig.plot(x=[4.6, 7.4], y=[rm.SEEN, rm.SEEN], pen=f'0.9p,{INK}', **view)
+    fig.text(x=1.0, y=rm.SEEN, text='0.2', font=f'7p,{FONT},{INK}', justify='ML', **view)
+    for band, dash in zip(data.BANDS, ('', ',5_2:0', ',1_1.5:0')):
+        used, omega, share = rm.band_frequencies(band)
+        size = np.sqrt((share * np.abs(ratio[:, used]) ** 2).sum(1))
+        path = waves[band][1]
+        line = np.array([rm.INNER, 24.8])
+        fig.plot(x=line, y=np.exp(-(line - rm.INNER) / (2 * path)), pen=f'1.1p,{DRY}{dash}', **view)
+        fig.plot(x=radii, y=size, style='c0.17c', fill='white', pen=f'0.8p,{INK}', **view)
+        fig.text(x=25.6, y=max(size[-1], 0.024), text=band, font=f'7p,{FONT},{INK}', justify='ML', **view)
+    notes(c, 0.3, 6.75, ('waveforms averaged over the receivers of', 'each circle and over the six layouts,', 'divided by the wave in the homogeneous',
+                         'medium (S waves of the dry cracks, three', 'bands); the decay gives the mean free', 'path, the phase delay the speed; a band',
+                         'below 0.2 at distance 6 is not used'))
+    # (b) 中身の硬さ C を変えたクラック（模式図）
+    c.write(5.9, 11.55, '(b) Cracks searched: stiffness C', 8.5)
+    for x0, fill, thick, label, sub in ((6.75, DRY_PALE, 0.42, 'C = 0', 'dry'), (8.6, 'white', 0.42, '0.03 to 316', '25 values'), (10.45, LIQUID_PALE, 0.07, 'C = @~\245@~', 'liquid')):
+        lens(k, x0, 10.3, 1.35, thick, fill=fill)
+        c.write(x0, 9.72, label, 7.5, 'MC')
+        c.write(x0, 9.4, sub, 7, 'MC', colour=GREY)
+    for dx in (-0.3, 0.0, 0.3):
+        spring(k, 8.6 + dx, 10.3 - 0.17 + 0.03 * abs(dx) / 0.3, 10.3 + 0.17 - 0.03 * abs(dx) / 0.3, width=0.06, turns=3)
+    k.arrow(6.2, 8.95, 11.0, 8.95)
+    c.write(8.6, 8.67, 'stiffer filling', 7, 'MC', colour=GREY)
+    notes(c, 5.9, 8.1, ('the filling acts as a spring between the', 'faces (C = 0: free faces; C infinite: no', 'opening, free slip); 27 values of C, the',
+                        'same for every length; equal lengths,', 'random orientation; half-length 0.25', 'to 2.5, density 0.01 to 0.4'))
+    # (c) 長さに分布のあるクラック（長さは縮尺どおり．密度は 2 つとも同じ）
+    c.write(11.75, 11.55, '(c) Cracks searched: lengths', 8.5)
+    side, unit = 2.25, 2.25 / 14.0
+    for x0, exponent, seed in ((11.75, 1.0, 4), (14.3, 5.0, 9)):
+        rng = np.random.default_rng(seed)
+        halves = power_law_halves(rng, exponent, 0.25, 2.5, 0.1 * 14.0 ** 2)
+        k.box(x0, 8.5, x0 + side, 8.5 + side, fill='white', pen=f'0.5p,{GREY}')
+        for half in halves:
+            angle = rng.uniform(0, np.pi)
+            reach = half * max(abs(np.cos(angle)), abs(np.sin(angle)))
+            px, pz = rng.uniform(reach, 14.0 - reach, 2)
+            k.line(x0 + unit * (px + half * np.cos(angle) * np.array([-1, 1])), 8.5 + unit * (pz + half * np.sin(angle) * np.array([-1, 1])), f'0.7p,{DARK}')
+        c.write(x0 + side / 2, 11.0, f'exponent {exponent:g}', 7.5, 'MC')
+    notes(c, 11.75, 8.1, ('number of cracks proportional to', '(length) to the power of minus the', 'exponent, 1 to 5; limits of the half-', 'length within 0.25 to 2.5; C as in (b);',
+                          'both sketches: half-length 0.25 to', '2.5, density 0.1, lengths to scale'))
+    # (d) 比べる量と 3 つの段階
+    k.line([0.3, 16.7], [4.45, 4.45], f'0.4p,{GREY}')
+    c.write(0.3, 4.03, '(d) The comparison in three steps', 8.5)
+    columns = (0.3, 6.3, 11.6, 13.4, 15.2)
+    for x0, head in zip(columns, ('quantity, in each usable band', 'tolerance', 'step 1', 'step 2', 'step 3')):
+        c.write(x0, 3.45, head, 7.5, bold=True)
+    table_rows = (('ratio of the attenuation 1/Q, P @~\270@~ S', 'factor 1.34', (1, 1, 1)),
+                  ('speeds of the P and S mean waves', '0.0136 of the matrix speed', (0, 1, 1)),
+                  ('mean free paths of the S and P mean waves', 'factors 1.34 (S) and 1.74 (P)', (0, 0, 1)))
+    for j, (name, width, steps) in enumerate(table_rows):
+        y0 = 3.02 - 0.4 * j
+        c.write(columns[0], y0, name, 7.5)
+        c.write(columns[1], y0, width, 7.5)
+        for x0, on in zip(columns[2:], steps):
+            if on:
+                k.mark(x0 + 0.42, y0, 'c0.2c', fill=INK, pen=None)
+            else:
+                k.line([x0 + 0.3, x0 + 0.54], [y0, y0], f'0.6p,{GREY}')
+    k.line([0.3, 16.7], [3.24, 3.24], f'0.4p,{GREY}')
+    notes(c, 0.3, 1.72, ('Gap = difference between model and measurement divided by the tolerance, the largest over the bands and the quantities of the step;',
+                        'it is made smallest over half-length, density and C (with a length distribution: also over its limits and exponent).  Tolerance: the',
+                        'largest discrepancy between the theory with the correct values and the measurement for the two crack synthetics.',
+                        '(a) is drawn from the saved waveforms (circles: amplitude at the four distances; lines: decay fitted to amplitude and phase together);',
+                        '(b) and (c) are sketches.  The crack values are theory only: no new wave calculation.'), step=0.32)
+    save(c, 'first_mean_wave')
+
+
+def fronts(k, x, y, width, spacing, count, pen=f'0.6p,{INK}'):
+    """平面波の波面（横線の並び）を，(x, y) を上端の中央として下へ count 本描く．"""
+    for j in range(count):
+        k.line([x - width / 2, x + width / 2], [y - spacing * j] * 2, pen)
+
+
+def first_disc_checks():
+    """3 次元の円盤状のクラックの理論を確かめた相手（12.1 節）．(a) クラック 1 枚で答えの分かっている場合，(b) 因果律の総和則，
+    (c) 放射伝達の厳密な結果，(d) 公表された 3 次元の差分計算（Saenger ほか 2004）の模型．
+
+    (b) の曲線は保存してある理論の表（空の円盤，密度 0.02）．(d) は模型の寸法と円盤の数を縮尺どおりに描いた模式図（円盤の位置と
+    向きは，こちらで選んだ乱数）．新しい計算はしない．
+    """
+    c = Canvas(17.0, 12.5)
+    k = Sketch(c, 3)
+    fig = c.fig
+    c.write(0.3, 12.12, 'Disc-shaped cracks in three dimensions: what the theory was checked against', 9, bold=True)
+    # (a) クラック 1 枚：答えの分かっている場合
+    c.write(0.3, 11.45, '(a) One disc: known answers', 8.5)
+    for x0, spacing, count, name in ((1.55, 0.95, 2, 'long wavelength'), (4.05, 0.16, 7, 'short wavelength')):
+        fronts(k, x0, 10.75, 1.7, spacing, count)
+        k.arrow(x0 + 1.05, 10.75, x0 + 1.05, 10.1)
+        disc(k, x0, 9.25, 1.3, 0.42, tilt=12.0)
+        c.write(x0, 8.6, name, 7, 'MC', colour=GREY)
+    notes(c, 0.3, 8.0, ('static solution and long-wavelength limit;', 'short-wavelength limit (wavenumber ' + TIMES + ' radius', '= 20, 40); scattered + absorbed energy',
+                        '= energy lost from the wave; reciprocity', 'of the P-to-S and S-to-P conversions'))
+    # (b) 因果律の総和則：減衰を周波数について積分した値が，波長が長い極限の値で決まる
+    c.write(5.9, 11.45, '(b) Causality sum rule', 8.5)
+    rows = [r for r in table(sf.RESULTS / 'disc_curves.csv') if r['dimension'] == '3' and r['filling'] == 'dry' and r['density'] == '0.02']
+    reach = np.array([float(r['ks_a']) for r in rows])
+    loss = np.array([float(r['qinv_p_per_density']) for r in rows])
+    c.move(7.05, 8.75)
+    view = dict(region=[0.1, 20, 0, 3.1], projection='X3.9cl/2.2c')
+    fig.plot(x=np.r_[reach, reach[-1], reach[0]], y=np.r_[loss, 0, 0], fill=DRY_PALE, **view)
+    fig.plot(x=reach, y=loss, pen=f'1.2p,{DRY}', **view)
+    fig.basemap(frame=['WSrt', 'x' + sf.ticks((0.1, 1, 10), (0.2, 0.5, 2, 5, 20)) + '+lS wavenumber ' + TIMES + ' radius', 'ya1f0.5+l1/Q of P / density'], **view)
+    notes(c, 5.9, 7.65, ('area under the curve over all frequencies', '= @~p@~ ' + TIMES + ' (matrix speed / speed at long', 'wavelengths ' + MINUS + ' 1): checks the frequencies',
+                         'between the two limits together (24', 'cases; shown: mean P wave, dry discs)'))
+    # (c) 放射伝達：厳密な結果
+    c.write(11.75, 11.45, '(c) Radiative transfer: exact results', 8.5)
+    for seed, steps, first in ((5, 4, 75), (12, 4, 200), (21, 4, 320)):
+        walk(k, 14.2, 9.8, 1.45, steps, seed, mean=0.55, first=first)
+    k.mark(14.2, 9.8, **STAR)
+    notes(c, 11.75, 8.0, ('energy particles of one wave type;', 'scattering isotropic or peaked forward or', 'backward, with and without absorption;',
+                          'mean squared distance and time integral', 'against the exact formulas (21 cases)'))
+    # (d) 公表された 3 次元の差分計算の模型（横から見た図．寸法と円盤の数は縮尺どおり）
+    k.line([0.3, 16.7], [5.95, 5.95], f'0.4p,{GREY}')
+    c.write(0.3, 5.53, '(d) Published finite-difference model in three dimensions (Saenger et al. 2004), seen from the side', 8.5)
+    unit = 0.045                                                          # 紙の上の cm ÷ mm
+    x0, y0, wide, tall, radius = 1.2, 0.95, 60.0 * unit, 80.0 * unit, 6.3 * unit
+    k.box(x0, y0, x0 + wide, y0 + tall, fill='white', pen=f'0.6p,{INK}')
+    rng = np.random.default_rng(12)
+    for _ in range(13):                                                   # 60 枚のうち，中心が円盤の直径 1 つ分の厚さ（12.6 mm ÷ 60 mm）に入る数
+        normal = rng.normal(size=3)
+        normal /= np.linalg.norm(normal)
+        px, pz = rng.uniform(radius, wide - radius), rng.uniform(radius, tall - radius)
+        tilt = np.degrees(np.arctan2(normal[2], normal[0])) + 90.0
+        disc(k, x0 + px, y0 + pz, 2 * radius, 2 * radius * abs(normal[1]) + 0.012, tilt=tilt, pen=f'0.6p,{DARK}')
+    fronts(k, x0 + wide / 2, y0 + tall + 0.42, wide, 0.12, 3)
+    k.arrow(x0 + wide + 0.25, y0 + tall + 0.45, x0 + wide + 0.25, y0 + tall - 0.25)
+    k.line([x0, x0 + wide], [y0 - 0.12, y0 - 0.12], f'1.4p,{ACCENT}')
+    c.write(x0 + wide + 0.45, y0 + tall + 0.3, 'plane-wave pulse', 7, colour=GREY)
+    c.write(x0 + wide + 0.45, y0 - 0.12, 'waveform averaged here', 7, colour=GREY)
+    c.write(x0 - 0.2, y0 + tall / 2, 'periodic', 7, 'MC', colour=GREY, angle=90)
+    notes(c, 7.3, 4.75, ('cracked layer of 300 ' + TIMES + ' 300 ' + TIMES + ' 400 cells (60 ' + TIMES + ' 60 ' + TIMES + ' 80 mm; grid 0.2 mm,',
+                         'rotated staggered grid), periodic at the sides',
+                         'discs: radius 31.5 cells (6.3 mm), one cell thick, random position and',
+                         'orientation; 60 discs give the density 0.052',
+                         'inside the discs: vacuum or water;  matrix: P 5100 m/s, S 2944 m/s',
+                         'speed read from the delay of the peak of the pulse; the theory is read',
+                         'in the same way (the same pulse carried through the layer)',
+                         'compared: speeds for densities 0.01 to 0.16, vacuum and water (18 cases);',
+                         'attenuation of P waves for empty discs at the density of about 0.05'), step=0.36)
+    notes(c, 7.3, 1.3, ('(a) and (c) are sketches.  (b) is drawn from the saved table of the theory.',
+                        '(d): size to scale; of the 60 discs, the 13 of a slab one diameter thick are shown,',
+                        'with positions and orientations drawn at random here.'), step=0.32)
+    save(c, 'first_disc_checks')
+
+
+def first_disc_compare():
+    """2 次元と 3 次元の比べ方（12.2 節）と，3 次元の包絡線の例の条件（12.3 節）．(a) 2 次元の線状のクラックと 3 次元の円盤状のクラック，
+    (b) 包絡線の例：震源，球殻，クラックの大きさ（縮尺どおり）．
+
+    (a) は模式図．(b) は距離と円盤の大きさ，数を縮尺どおりに描く（位置と向きは，こちらで選んだ乱数）．新しい計算はしない．
+    """
+    c = Canvas(17.0, 9.9)
+    k = Sketch(c, 3)
+    fig = c.fig
+    c.write(0.3, 9.52, 'Two and three dimensions: the cracks compared, and the setting of the envelope example', 9, bold=True)
+    # (a) 2 次元の線状のクラック（奥行きに無限に続く帯）と，3 次元の円盤状のクラック
+    c.write(0.3, 8.85, '(a) The cracks compared', 8.5)
+    ox, oy = 0.75, 6.85                                                   # 2 次元：計算の面を貫く帯
+    depth = np.array([0.5, 0.78])                                         # 奥行きの向き（紙の上）
+    half = np.array([0.6, 0.0])                                           # クラックの半長の向き（紙の上）
+    centre = np.array([ox + 1.0, oy + 0.75])
+    strip = np.array([centre - half - 0.75 * depth, centre + half - 0.75 * depth, centre + half + 0.75 * depth, centre - half + 0.75 * depth, centre - half - 0.75 * depth])
+    fig.plot(x=strip[:, 0], y=strip[:, 1], fill=DISC_FILL, pen=f'0.5p,{DARK},3_2:0', **c.page())
+    k.line([centre[0] - half[0], centre[0] + half[0]], [centre[1] - half[1], centre[1] + half[1]], f'1.6p,{DARK}')
+    for sign in (-1, 1):
+        k.arrow(*(centre + sign * 0.82 * depth), *(centre + sign * 1.18 * depth), pen=f'0.6p,{GREY}')
+    c.write(centre[0], centre[1] - 0.22, '2a', 7.5, 'MC')
+    c.write(ox + 1.0, oy - 0.75, 'two dimensions', 7.5, 'MC', bold=True)
+    c.write(ox + 1.0, oy - 1.1, 'line of length 2a,', 7, 'MC', colour=GREY)
+    c.write(ox + 1.0, oy - 1.4, 'endless across the plane', 7, 'MC', colour=GREY)
+    disc(k, 4.35, oy + 0.75, 1.3, 0.62, tilt=18.0)
+    k.line([4.35, 4.35 + 0.65 * np.cos(np.radians(18))], [oy + 0.75, oy + 0.75 + 0.65 * np.sin(np.radians(18))], f'0.6p,{INK}')
+    c.write(4.62, oy + 0.66, 'a', 7.5, 'MC')
+    c.write(4.35, oy - 0.75, 'three dimensions', 7.5, 'MC', bold=True)
+    c.write(4.35, oy - 1.1, 'disc of radius a', 7, 'MC', colour=GREY)
+    c.write(4.35, oy - 1.4, '(diameter 2a)', 7, 'MC', colour=GREY)
+    notes(c, 0.3, 4.8, ('density: number ' + TIMES + ' a@+2@+ / area in two,', 'number ' + TIMES + ' a@+3@+ / volume in three dimensions;', 'compared at the same density and the same',
+                         'crack length / S wavelength (length 2a in', 'both), for dry, gas-filled (C = 1) and', 'liquid-filled cracks of random orientation',
+                         'density needed at a volcano: the smallest', 'one at which the theory gives a transport', 'mean free path as short as observed'))
+    # (b) 包絡線の例の条件（縮尺どおり）
+    c.write(5.9, 8.85, '(b) Setting of the envelope example (to scale)', 8.5)
+    reach, size = 4.6, 5.6                                                # 図の半分の幅 [km] と，紙の上の 1 辺 [cm]
+    unit = size / (2 * reach)
+    cx, cy = 5.95 + size / 2, 2.6 + size / 2
+    k.box(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2, fill='white', pen=f'0.5p,{GREY}')
+    rng = np.random.default_rng(7)
+    count = int(round(100 * 0.2 * (2 * reach) ** 2))                      # 1 km³ あたり 100 枚．厚さ 0.2 km（直径 1 つ分）の板に入る数
+    normal = rng.normal(size=(count, 3))
+    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    px, pz = rng.uniform(-reach + 0.1, reach - 0.1, (2, count))
+    tilt = np.degrees(np.arctan2(normal[:, 2], normal[:, 0])) + 90.0
+    shapes = np.column_stack([cx + unit * px, cy + unit * pz, tilt, np.full(count, 0.2 * unit), 0.2 * unit * np.abs(normal[:, 1]) + 0.004])
+    fig.plot(data=shapes, style='e', fill='#8a93a3', **c.page())
+    turn = np.linspace(0, 2 * np.pi, 361)
+    for radius in (1.0, 2.0, 4.0):
+        k.line(cx + unit * radius * np.cos(turn), cy + unit * radius * np.sin(turn), f'1.0p,{INK}')
+        fig.text(x=cx + unit * radius * np.cos(np.radians(52)) + 0.06, y=cy + unit * radius * np.sin(np.radians(52)) + 0.06, text=f'{radius:g} km',
+                 font=f'7p,Helvetica-Bold,{INK}', justify='BL', fill='white', clearance='1.5p/1.5p', **c.page())
+    k.mark(cx, cy, **STAR)
+    notes(c, 11.9, 8.1, ('source: explosion (P waves only)', 'energy density averaged in spherical', 'shells at 1, 2 and 4 km (100 m thick)',
+                         'discs: diameter 200 m, density 0.1,', 'random orientation; dry, gas-filled', '(C = 1) or liquid-filled; the cracked',
+                         'medium has no outer edge', 'band 4 to 8 Hz; matrix P 1.73 km/s,', 'S 1.0 km/s (S wavelength 125 to 250 m)',
+                         '200 000 energy particles followed in', 'three dimensions, with P-to-S and', 'S-to-P conversions; no absorption'), step=0.36)
+    notes(c, 11.9, 3.45, ('grey marks: discs to scale, those of', 'a slab one diameter thick (about', '1700 of them), placed at random here'), size=7, step=0.3, colour=GREY)
+    k.line([0.3, 16.7], [1.5, 1.5], f'0.4p,{GREY}')
+    c.key(0.3, 1.13, 'source', length=0.3, size=7.5, **STAR)
+    c.key(2.4, 1.13, 'shell where the energy density is averaged', pen=f'1.0p,{INK}', length=0.6, size=7.5)
+    notes(c, 0.3, 0.73, ('(a) is a sketch.  Both panels show the conditions of theoretical calculations; no wave calculation with many discs is involved.',), step=0.32)
+    save(c, 'first_disc_compare')
+
+
 DRAWINGS = {'micro_states': micro_states, 'micro_pairs': micro_pairs, 'micro_decorrelation': micro_decorrelation,
             'micro_contrast': micro_contrast, 'threed_compare': threed_compare, 'threed_media': threed_media,
-            'threed_checks': threed_checks, 'twod_checks': twod_checks, 'twod_media': twod_media, 'twod_sources': twod_sources}
+            'threed_checks': threed_checks, 'twod_checks': twod_checks, 'twod_media': twod_media, 'twod_sources': twod_sources,
+            'first_two_stage': first_two_stage, 'first_one_stage': first_one_stage, 'first_resampling': first_resampling, 'first_ratio': first_ratio, 'first_random_test': first_random_test,
+            'first_mean_wave': first_mean_wave, 'first_disc_checks': first_disc_checks,
+            'first_disc_compare': first_disc_compare}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or DRAWINGS:
